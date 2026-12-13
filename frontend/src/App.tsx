@@ -1,40 +1,123 @@
-import { useCallback, useEffect, useState } from "react";
-import { fetchHealth, type HealthStatus } from "./services/health";
+import { type FormEvent, useCallback, useEffect, useState } from "react";
+import { AuditHistoryPage } from "./features/audit/AuditHistoryPage";
+import { AuthScreen } from "./features/auth/AuthScreen";
+import { TeamSettingsPage } from "./features/admin/TeamSettingsPage";
+import { createOrganization, fetchHealth, fetchMe } from "./services/api";
+import type { AuthTokenResponse, HealthStatus, MembershipSummary, UserSummary } from "./types/api";
 
-type LoadState =
-  | { kind: "loading" }
-  | { kind: "ready"; data: HealthStatus }
-  | { kind: "error"; message: string };
-
-const NAV_SECTIONS = [
-  { label: "Foundation Status", active: true },
-  { label: "Data Onboarding (M2–M4)", active: false },
-  { label: "Quality Records (M4)", active: false },
-  { label: "Investigations (M5)", active: false },
-  { label: "Evidence Graph (M6)", active: false },
-  { label: "Search & Assistant (M7–M8)", active: false },
-];
+type ActiveTab = "foundation" | "team" | "audit";
 
 export function App() {
-  const [state, setState] = useState<LoadState>({ kind: "loading" });
+  const [token, setToken] = useState<string | null>(() => localStorage.getItem("sqip_token"));
+  const [user, setUser] = useState<UserSummary | null>(null);
+  const [memberships, setMemberships] = useState<MembershipSummary[]>([]);
+  const [activeOrgId, setActiveOrgId] = useState<string | null>(() =>
+    localStorage.getItem("sqip_org_id")
+  );
+  const [activeTab, setActiveTab] = useState<ActiveTab>("team");
 
-  const load = useCallback(async (signal?: AbortSignal) => {
-    setState({ kind: "loading" });
+  const [health, setHealth] = useState<HealthStatus | null>(null);
+  const [healthLoading, setHealthLoading] = useState(false);
+  const [healthError, setHealthError] = useState<string | null>(null);
+
+  const [orgName, setOrgName] = useState("");
+  const [orgSlug, setOrgSlug] = useState("");
+  const [isTestTenant, setIsTestTenant] = useState(false);
+  const [orgError, setOrgError] = useState<string | null>(null);
+
+  const activeMembership = memberships.find((m) => m.organization_id === activeOrgId) ?? null;
+
+  const loadHealth = useCallback(async () => {
+    setHealthLoading(true);
+    setHealthError(null);
     try {
-      const data = await fetchHealth(signal);
-      setState({ kind: "ready", data });
+      const data = await fetchHealth();
+      setHealth(data);
     } catch (err) {
-      if (signal?.aborted) return;
-      const message = err instanceof Error ? err.message : "Unable to reach backend API";
-      setState({ kind: "error", message });
+      setHealthError(err instanceof Error ? err.message : "Backend health check unreachable");
+    } finally {
+      setHealthLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    const controller = new AbortController();
-    void load(controller.signal);
-    return () => controller.abort();
-  }, [load]);
+    void loadHealth();
+  }, [loadHealth]);
+
+  useEffect(() => {
+    if (!token) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const me = await fetchMe(token);
+        if (cancelled) return;
+        setUser(me.user);
+        setMemberships(me.memberships);
+        if (
+          me.memberships.length > 0 &&
+          !me.memberships.some((m) => m.organization_id === activeOrgId)
+        ) {
+          const firstOrg = me.memberships[0].organization_id;
+          setActiveOrgId(firstOrg);
+          localStorage.setItem("sqip_org_id", firstOrg);
+        }
+      } catch {
+        if (cancelled) return;
+        localStorage.removeItem("sqip_token");
+        localStorage.removeItem("sqip_org_id");
+        setToken(null);
+        setUser(null);
+        setMemberships([]);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [token, activeOrgId]);
+
+  function handleAuthenticated(auth: AuthTokenResponse) {
+    localStorage.setItem("sqip_token", auth.access_token);
+    setToken(auth.access_token);
+    setUser(auth.user);
+    setMemberships(auth.memberships);
+    if (auth.memberships.length > 0) {
+      const firstId = auth.memberships[0].organization_id;
+      setActiveOrgId(firstId);
+      localStorage.setItem("sqip_org_id", firstId);
+    }
+  }
+
+  function handleSignOut() {
+    localStorage.removeItem("sqip_token");
+    localStorage.removeItem("sqip_org_id");
+    setToken(null);
+    setUser(null);
+    setMemberships([]);
+    setActiveOrgId(null);
+  }
+
+  async function handleCreateOrg(e: FormEvent) {
+    e.preventDefault();
+    if (!token) return;
+    setOrgError(null);
+    try {
+      const created = await createOrganization(token, {
+        name: orgName,
+        slug: orgSlug,
+        is_test_tenant: isTestTenant,
+        retention_days: 365,
+      });
+      const me = await fetchMe(token);
+      setMemberships(me.memberships);
+      setActiveOrgId(created.id);
+      localStorage.setItem("sqip_org_id", created.id);
+      setOrgName("");
+      setOrgSlug("");
+      setIsTestTenant(false);
+    } catch (err) {
+      setOrgError(err instanceof Error ? err.message : "Failed to create workspace");
+    }
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
@@ -42,7 +125,7 @@ export function App() {
         <a href="#main-content" className="skip-link visually-hidden">
           Skip to main content
         </a>
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-3">
           <div className="flex items-center gap-3">
             <span className="inline-flex h-7 w-7 items-center justify-center rounded border border-slate-300 bg-slate-900 font-mono text-xs font-semibold text-white">
               SQ
@@ -52,156 +135,220 @@ export function App() {
                 Product Defect Investigation Intelligence Platform
               </p>
               <p className="text-xs text-slate-500">
-                Milestone 0 · Engineering Foundation &amp; Runtime Verification
+                Milestone 1 · Auth, RBAC &amp; PostgreSQL FORCE RLS Isolation
               </p>
             </div>
           </div>
-          <span className="rounded border border-slate-200 bg-slate-100 px-2.5 py-1 font-mono text-xs text-slate-700">
-            Zero-Synthetic-Data Policy
-          </span>
+
+          <div className="flex flex-wrap items-center gap-3">
+            {user && memberships.length > 0 && (
+              <div className="flex items-center gap-2">
+                <label htmlFor="workspace-select" className="text-xs font-medium text-slate-600">
+                  Workspace:
+                </label>
+                <select
+                  id="workspace-select"
+                  value={activeOrgId ?? ""}
+                  onChange={(e) => {
+                    setActiveOrgId(e.target.value);
+                    localStorage.setItem("sqip_org_id", e.target.value);
+                  }}
+                  className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-900"
+                >
+                  {memberships.map((m) => (
+                    <option key={m.organization_id} value={m.organization_id}>
+                      {m.organization_name} ({m.role})
+                      {m.is_test_tenant ? " [TEST]" : ""}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+            {user && (
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-xs text-slate-600">{user.email}</span>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="rounded border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                >
+                  Sign Out
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </header>
 
       <div className="mx-auto flex w-full max-w-7xl flex-1 gap-6 px-6 py-6">
-        <aside className="w-60 shrink-0 hidden md:block">
-          <nav aria-label="Primary" className="rounded-md border border-slate-200 bg-white p-2">
-            <ul className="space-y-1">
-              {NAV_SECTIONS.map((item) => (
-                <li key={item.label}>
-                  {item.active ? (
-                    <a
-                      href="#main-content"
-                      aria-current="page"
-                      className="block rounded px-3 py-2 text-sm font-medium bg-slate-900 text-white"
-                    >
-                      {item.label}
-                    </a>
-                  ) : (
-                    <span className="block rounded px-3 py-2 text-sm text-slate-400">
-                      {item.label}
-                    </span>
-                  )}
+        {user && (
+          <aside className="w-60 shrink-0 hidden md:block">
+            <nav aria-label="Primary" className="rounded-md border border-slate-200 bg-white p-2">
+              <ul className="space-y-1">
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("team")}
+                    aria-current={activeTab === "team" ? "page" : undefined}
+                    className={`w-full text-left rounded px-3 py-2 text-sm font-medium ${
+                      activeTab === "team"
+                        ? "bg-slate-900 text-white"
+                        : "text-slate-700 hover:bg-slate-100"
+                    }`}
+                  >
+                    Team &amp; Settings
+                  </button>
                 </li>
-              ))}
-            </ul>
-          </nav>
-        </aside>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("audit")}
+                    aria-current={activeTab === "audit" ? "page" : undefined}
+                    className={`w-full text-left rounded px-3 py-2 text-sm font-medium ${
+                      activeTab === "audit"
+                        ? "bg-slate-900 text-white"
+                        : "text-slate-700 hover:bg-slate-100"
+                    }`}
+                  >
+                    Audit History
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("foundation")}
+                    aria-current={activeTab === "foundation" ? "page" : undefined}
+                    className={`w-full text-left rounded px-3 py-2 text-sm font-medium ${
+                      activeTab === "foundation"
+                        ? "bg-slate-900 text-white"
+                        : "text-slate-700 hover:bg-slate-100"
+                    }`}
+                  >
+                    System Health
+                  </button>
+                </li>
+              </ul>
+            </nav>
+          </aside>
+        )}
 
         <main className="flex-1 space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h1 id="main-content" tabIndex={-1} className="text-xl font-semibold text-slate-900">
-                System Foundation Connectivity
+          {!token || !user ? (
+            <AuthScreen onAuthenticated={handleAuthenticated} />
+          ) : activeTab === "foundation" ? (
+            <section className="rounded-md border border-slate-200 bg-white p-4 space-y-4">
+              <div className="flex items-center justify-between">
+                <h1 id="main-content" tabIndex={-1} className="text-xl font-semibold text-slate-900">
+                  System Foundation Status
+                </h1>
+                <button
+                  type="button"
+                  onClick={() => void loadHealth()}
+                  disabled={healthLoading}
+                  className="rounded border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                >
+                  {healthLoading ? "Checking..." : "Re-check"}
+                </button>
+              </div>
+              {healthError && (
+                <p role="alert" className="text-sm text-rose-800">{healthError}</p>
+              )}
+              {health && (
+                <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+                  <div className="rounded border border-slate-200 p-3">
+                    <dt className="text-xs text-slate-500">Status</dt>
+                    <dd className="mt-1 font-mono font-medium">{health.status}</dd>
+                  </div>
+                  <div className="rounded border border-slate-200 p-3">
+                    <dt className="text-xs text-slate-500">DB Role</dt>
+                    <dd className="mt-1 font-mono font-medium">{health.database_role ?? "none"}</dd>
+                  </div>
+                  <div className="rounded border border-slate-200 p-3">
+                    <dt className="text-xs text-slate-500">pgvector</dt>
+                    <dd className="mt-1 font-mono font-medium">{health.pgvector_version ?? "none"}</dd>
+                  </div>
+                  <div className="rounded border border-slate-200 p-3">
+                    <dt className="text-xs text-slate-500">Alembic Revision</dt>
+                    <dd className="mt-1 font-mono text-xs font-medium">
+                      {health.alembic_revision ?? "none"}
+                    </dd>
+                  </div>
+                </dl>
+              )}
+            </section>
+          ) : !activeMembership ? (
+            <section className="mx-auto max-w-lg rounded-md border border-slate-200 bg-white p-6">
+              <h1 id="main-content" tabIndex={-1} className="text-lg font-semibold text-slate-900">
+                Create or Join an Organization Workspace
               </h1>
               <p className="mt-1 text-sm text-slate-600">
-                Live status from <code className="font-mono text-xs">/api/v1/health</code> verifying
-                PostgreSQL, pgvector, Alembic schema revision, and the non-owner runtime role.
+                Your account has no active workspace memberships yet. Create a workspace below.
               </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => void load()}
-              disabled={state.kind === "loading"}
-              className="rounded border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100 disabled:opacity-50"
-            >
-              {state.kind === "loading" ? "Checking..." : "Re-check Connection"}
-            </button>
-          </div>
-
-          <section className="rounded-md border border-slate-200 bg-white">
-            <div className="border-b border-slate-200 px-4 py-3">
-              <h2 className="text-sm font-semibold text-slate-900">Backend &amp; Database Checks</h2>
-            </div>
-
-            <div className="p-4" aria-live="polite">
-              {state.kind === "loading" && (
-                <p className="text-sm text-slate-600">Querying FastAPI health endpoint...</p>
-              )}
-
-              {state.kind === "error" && (
-                <div className="rounded border border-rose-200 bg-rose-50 p-3 text-sm text-rose-900">
-                  <p className="font-medium">Backend API unreachable</p>
-                  <p className="mt-1 font-mono text-xs">{state.message}</p>
+              <form onSubmit={handleCreateOrg} className="mt-4 space-y-4">
+                <div>
+                  <label htmlFor="org-name" className="block text-sm font-medium text-slate-700">
+                    Organization Name
+                  </label>
+                  <input
+                    id="org-name"
+                    type="text"
+                    required
+                    minLength={2}
+                    value={orgName}
+                    onChange={(e) => setOrgName(e.target.value)}
+                    className="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm"
+                  />
                 </div>
-              )}
-
-              {state.kind === "ready" && (
-                <div className="space-y-4">
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={
-                        state.data.status === "ok"
-                          ? "inline-flex items-center rounded border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-800"
-                          : "inline-flex items-center rounded border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-900"
-                      }
-                    >
-                      Status: {state.data.status.toUpperCase()}
-                    </span>
-                    <span className="text-xs text-slate-500">
-                      Environment: <span className="font-mono">{state.data.environment}</span>
-                    </span>
-                  </div>
-
-                  <table className="w-full border-collapse text-left text-sm">
-                    <caption className="visually-hidden">
-                      Live database and extension verification results
-                    </caption>
-                    <thead>
-                      <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
-                        <th scope="col" className="py-2 pr-4 font-medium">
-                          Component
-                        </th>
-                        <th scope="col" className="py-2 font-medium">
-                          Observed Value
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      <tr>
-                        <th scope="row" className="py-2.5 pr-4 font-medium text-slate-700">
-                          PostgreSQL Connection
-                        </th>
-                        <td className="py-2.5 font-mono text-xs text-slate-900">
-                          {state.data.database_connected ? "connected" : "disconnected"}
-                        </td>
-                      </tr>
-                      <tr>
-                        <th scope="row" className="py-2.5 pr-4 font-medium text-slate-700">
-                          Runtime DB Role
-                        </th>
-                        <td className="py-2.5 font-mono text-xs text-slate-900">
-                          {state.data.database_role ?? "Unknown"}
-                        </td>
-                      </tr>
-                      <tr>
-                        <th scope="row" className="py-2.5 pr-4 font-medium text-slate-700">
-                          pgvector Extension
-                        </th>
-                        <td className="py-2.5 font-mono text-xs text-slate-900">
-                          {state.data.pgvector_version ?? "Not Installed"}
-                        </td>
-                      </tr>
-                      <tr>
-                        <th scope="row" className="py-2.5 pr-4 font-medium text-slate-700">
-                          Alembic Revision
-                        </th>
-                        <td className="py-2.5 font-mono text-xs text-slate-900">
-                          {state.data.alembic_revision ?? "Not Applied"}
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-
-                  {state.data.detail && (
-                    <div className="rounded border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-                      <span className="font-semibold">Detail: </span>
-                      <span className="font-mono">{state.data.detail}</span>
-                    </div>
-                  )}
+                <div>
+                  <label htmlFor="org-slug" className="block text-sm font-medium text-slate-700">
+                    Slug (lowercase letters, digits, hyphens)
+                  </label>
+                  <input
+                    id="org-slug"
+                    type="text"
+                    required
+                    pattern="^[a-z0-9-]+$"
+                    value={orgSlug}
+                    onChange={(e) => setOrgSlug(e.target.value)}
+                    className="mt-1 w-full rounded border border-slate-300 px-3 py-2 font-mono text-sm"
+                  />
                 </div>
-              )}
-            </div>
-          </section>
+                <div className="flex items-center gap-2">
+                  <input
+                    id="org-is-test"
+                    type="checkbox"
+                    checked={isTestTenant}
+                    onChange={(e) => setIsTestTenant(e.target.checked)}
+                    className="h-4 w-4 rounded border-slate-300"
+                  />
+                  <label htmlFor="org-is-test" className="text-sm text-slate-700">
+                    Mark as isolated test tenant (Security QA)
+                  </label>
+                </div>
+                {orgError && (
+                  <p role="alert" className="text-sm text-rose-800">{orgError}</p>
+                )}
+                <button
+                  type="submit"
+                  className="rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+                >
+                  Create Workspace
+                </button>
+              </form>
+            </section>
+          ) : activeTab === "team" ? (
+            <TeamSettingsPage
+              token={token}
+              organizationId={activeMembership.organization_id}
+              currentUserRole={activeMembership.role}
+            />
+          ) : (
+            <AuditHistoryPage
+              token={token}
+              organizationId={activeMembership.organization_id}
+              currentUserRole={activeMembership.role}
+            />
+          )}
         </main>
       </div>
     </div>

@@ -1,0 +1,160 @@
+import type {
+  AuditEventResponse,
+  AuthTokenResponse,
+  HealthStatus,
+  MemberResponse,
+  MeResponse,
+  OrganizationResponse,
+  Role,
+} from "../types/api";
+
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+async function request<T>(
+  path: string,
+  options: RequestInit & { token?: string | null; organizationId?: string | null } = {}
+): Promise<T> {
+  const { token, organizationId, headers, ...rest } = options;
+  const reqHeaders = new Headers(headers);
+  reqHeaders.set("Accept", "application/json");
+  if (rest.body && !reqHeaders.has("Content-Type")) {
+    reqHeaders.set("Content-Type", "application/json");
+  }
+  if (token) {
+    reqHeaders.set("Authorization", `Bearer ${token}`);
+  }
+  if (organizationId) {
+    reqHeaders.set("X-Organization-Id", organizationId);
+  }
+
+  const response = await fetch(`/api/v1${path}`, { ...rest, headers: reqHeaders });
+  const text = await response.text();
+  let parsed: unknown = null;
+  if (text) {
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      parsed = null;
+    }
+  }
+
+  if (!response.ok) {
+    const detail =
+      parsed && typeof parsed === "object" && "detail" in parsed
+        ? String((parsed as { detail: unknown }).detail)
+        : `Request failed with status ${response.status}`;
+    throw new ApiError(response.status, detail);
+  }
+  return parsed as T;
+}
+
+export async function fetchHealth(signal?: AbortSignal): Promise<HealthStatus> {
+  const response = await fetch("/api/v1/health", {
+    method: "GET",
+    headers: { Accept: "application/json" },
+    signal,
+  });
+  const payload = (await response.json()) as HealthStatus;
+  if (!response.ok && payload.status !== "degraded") {
+    throw new ApiError(response.status, `Unexpected health status ${response.status}`);
+  }
+  return payload;
+}
+
+export function login(email: string, password: string): Promise<AuthTokenResponse> {
+  return request<AuthTokenResponse>("/auth/login", {
+    method: "POST",
+    body: JSON.stringify({ email, password }),
+  });
+}
+
+export function register(
+  email: string,
+  password: string,
+  fullName: string
+): Promise<AuthTokenResponse> {
+  return request<AuthTokenResponse>("/auth/register", {
+    method: "POST",
+    body: JSON.stringify({ email, password, full_name: fullName }),
+  });
+}
+
+export function fetchMe(token: string): Promise<MeResponse> {
+  return request<MeResponse>("/me", { token });
+}
+
+export function createOrganization(
+  token: string,
+  payload: { name: string; slug: string; is_test_tenant: boolean; retention_days: number }
+): Promise<OrganizationResponse> {
+  return request<OrganizationResponse>("/organizations", {
+    method: "POST",
+    token,
+    body: JSON.stringify(payload),
+  });
+}
+
+export function fetchCurrentOrganization(
+  token: string,
+  organizationId: string
+): Promise<OrganizationResponse> {
+  return request<OrganizationResponse>("/organizations/current", { token, organizationId });
+}
+
+export function updateOrganizationSettings(
+  token: string,
+  organizationId: string,
+  payload: { name?: string; retention_days?: number }
+): Promise<OrganizationResponse> {
+  return request<OrganizationResponse>("/organizations/current/settings", {
+    method: "PATCH",
+    token,
+    organizationId,
+    body: JSON.stringify(payload),
+  });
+}
+
+export function fetchMembers(token: string, organizationId: string): Promise<MemberResponse[]> {
+  return request<MemberResponse[]>("/members", { token, organizationId });
+}
+
+export function addMember(
+  token: string,
+  organizationId: string,
+  payload: { email: string; full_name?: string; password?: string; role: Role }
+): Promise<MemberResponse> {
+  return request<MemberResponse>("/members", {
+    method: "POST",
+    token,
+    organizationId,
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateMember(
+  token: string,
+  organizationId: string,
+  memberId: string,
+  payload: { role?: Role; status?: "active" | "inactive" }
+): Promise<MemberResponse> {
+  return request<MemberResponse>(`/members/${memberId}`, {
+    method: "PATCH",
+    token,
+    organizationId,
+    body: JSON.stringify(payload),
+  });
+}
+
+export function fetchAuditEvents(
+  token: string,
+  organizationId: string
+): Promise<AuditEventResponse[]> {
+  return request<AuditEventResponse[]>("/audit-events", { token, organizationId });
+}

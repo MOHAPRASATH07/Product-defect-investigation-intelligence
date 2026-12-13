@@ -5,7 +5,11 @@ from __future__ import annotations
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.v1.audit import router as audit_router
+from app.api.v1.auth import router as auth_router
 from app.api.v1.health import router as health_router
+from app.api.v1.members import router as members_router
+from app.api.v1.organizations import router as organizations_router
 from app.core.config import get_settings
 
 
@@ -27,6 +31,10 @@ def create_app() -> FastAPI:
     )
 
     app.include_router(health_router, prefix=settings.api_v1_prefix)
+    app.include_router(auth_router, prefix=settings.api_v1_prefix)
+    app.include_router(organizations_router, prefix=settings.api_v1_prefix)
+    app.include_router(members_router, prefix=settings.api_v1_prefix)
+    app.include_router(audit_router, prefix=settings.api_v1_prefix)
     return app
 
 
