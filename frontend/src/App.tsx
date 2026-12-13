@@ -2,10 +2,11 @@ import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { AuditHistoryPage } from "./features/audit/AuditHistoryPage";
 import { AuthScreen } from "./features/auth/AuthScreen";
 import { TeamSettingsPage } from "./features/admin/TeamSettingsPage";
+import { UploadPage } from "./features/onboarding/UploadPage";
 import { createOrganization, fetchHealth, fetchMe } from "./services/api";
 import type { AuthTokenResponse, HealthStatus, MembershipSummary, UserSummary } from "./types/api";
 
-type ActiveTab = "foundation" | "team" | "audit";
+type ActiveTab = "onboarding" | "team" | "audit" | "foundation";
 
 export function App() {
   const [token, setToken] = useState<string | null>(() => localStorage.getItem("sqip_token"));
@@ -14,7 +15,7 @@ export function App() {
   const [activeOrgId, setActiveOrgId] = useState<string | null>(() =>
     localStorage.getItem("sqip_org_id")
   );
-  const [activeTab, setActiveTab] = useState<ActiveTab>("team");
+  const [activeTab, setActiveTab] = useState<ActiveTab>("onboarding");
 
   const [health, setHealth] = useState<HealthStatus | null>(null);
   const [healthLoading, setHealthLoading] = useState(false);
@@ -188,6 +189,20 @@ export function App() {
                 <li>
                   <button
                     type="button"
+                    onClick={() => setActiveTab("onboarding")}
+                    aria-current={activeTab === "onboarding" ? "page" : undefined}
+                    className={`w-full text-left rounded px-3 py-2 text-sm font-medium ${
+                      activeTab === "onboarding"
+                        ? "bg-slate-900 text-white"
+                        : "text-slate-700 hover:bg-slate-100"
+                    }`}
+                  >
+                    Data Onboarding
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
                     onClick={() => setActiveTab("team")}
                     aria-current={activeTab === "team" ? "page" : undefined}
                     className={`w-full text-left rounded px-3 py-2 text-sm font-medium ${
@@ -336,6 +351,12 @@ export function App() {
                 </button>
               </form>
             </section>
+          ) : activeTab === "onboarding" ? (
+            <UploadPage
+              token={token}
+              organizationId={activeMembership.organization_id}
+              currentUserRole={activeMembership.role}
+            />
           ) : activeTab === "team" ? (
             <TeamSettingsPage
               token={token}

@@ -72,3 +72,66 @@ export interface AuditEventResponse {
   details_json: Record<string, unknown>;
   created_at: string;
 }
+
+export interface DocumentSummary {
+  id: string;
+  organization_id: string;
+  original_filename: string;
+  mime_type: string;
+  document_type: string;
+  byte_size: number;
+  sha256: string;
+  source_url: string | null;
+  created_at: string;
+}
+
+export interface ImportFileSummary {
+  id: string;
+  batch_id: string;
+  document_id: string;
+  processing_status: string;
+  row_count: number | null;
+  encoding_detected: string | null;
+  created_at: string;
+  document: DocumentSummary;
+}
+
+export interface ProcessingJobSummary {
+  id: string;
+  batch_id: string;
+  job_type: string;
+  status: string;
+  attempts: number;
+  error_detail: string | null;
+  started_at: string | null;
+  finished_at: string | null;
+  created_at: string;
+}
+
+export interface ImportBatchSummary {
+  id: string;
+  organization_id: string;
+  source_domain: string;
+  status: string;
+  created_by: string | null;
+  created_at: string;
+  file_count: number;
+}
+
+export interface ImportBatchDetail {
+  id: string;
+  organization_id: string;
+  source_domain: string;
+  status: string;
+  created_by: string | null;
+  approved_by: string | null;
+  approved_at: string | null;
+  created_at: string;
+  files: ImportFileSummary[];
+  jobs: ProcessingJobSummary[];
+}
+
+export interface UploadResponse {
+  batch: ImportBatchDetail;
+  uploaded_file: ImportFileSummary;
+}

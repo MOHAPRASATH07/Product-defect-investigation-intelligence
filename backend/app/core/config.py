@@ -32,6 +32,9 @@ class Settings(BaseSettings):
         default="postgresql+psycopg://sqip_migrator:change_me_local_migrator@localhost:5432/sqip"
     )
     jwt_secret_key: str = "change_me_generate_strong_secret_before_milestone_1"
+    storage_root: str = str(Path(__file__).resolve().parents[3] / "storage")
+    max_upload_bytes: int = 100 * 1024 * 1024  # 100 MB default
+    max_zip_uncompressed_bytes: int = 250 * 1024 * 1024  # 250 MB decompression guard
 
     @property
     def cors_origin_list(self) -> list[str]:

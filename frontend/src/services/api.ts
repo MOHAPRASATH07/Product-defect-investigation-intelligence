@@ -2,10 +2,13 @@ import type {
   AuditEventResponse,
   AuthTokenResponse,
   HealthStatus,
+  ImportBatchDetail,
+  ImportBatchSummary,
   MemberResponse,
   MeResponse,
   OrganizationResponse,
   Role,
+  UploadResponse,
 } from "../types/api";
 
 export class ApiError extends Error {
@@ -157,4 +160,106 @@ export function fetchAuditEvents(
   organizationId: string
 ): Promise<AuditEventResponse[]> {
   return request<AuditEventResponse[]>("/audit-events", { token, organizationId });
+}
+
+export async function uploadOnboardingFile(
+  token: string,
+  organizationId: string,
+  payload: { file: File; batchId?: string; sourceDomain: string; sourceUrl?: string }
+): Promise<UploadResponse> {
+  const form = new FormData();
+  form.append("file", payload.file);
+  form.append("source_domain", payload.sourceDomain);
+  if (payload.batchId) {
+    form.append("batch_id", payload.batchId);
+  }
+  if (payload.sourceUrl) {
+    form.append("source_url", payload.sourceUrl);
+  }
+
+  const response = await fetch("/api/v1/uploads", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "X-Organization-Id": organizationId,
+      Accept: "application/json",
+    },
+    body: form,
+  });
+
+  const text = await response.text();
+  let parsed: unknown = null;
+  if (text) {
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      parsed = null;
+    }
+  }
+  if (!response.ok) {
+    const detail =
+      parsed && typeof parsed === "object" && "detail" in parsed
+        ? String((parsed as { detail: unknown }).detail)
+        : `Upload failed with status ${response.status}`;
+    throw new ApiError(response.status, detail);
+  }
+  return parsed as UploadResponse;
+}
+
+export function listImportBatches(
+  token: string,
+  organizationId: string
+): Promise<ImportBatchSummary[]> {
+  return request<ImportBatchSummary[]>("/import-batches", { token, organizationId });
+}
+
+export function getImportBatch(
+  token: string,
+  organizationId: string,
+  batchId: string
+): Promise<ImportBatchDetail> {
+  return request<ImportBatchDetail>(`/import-batches/${batchId}`, { token, organizationId });
+}
+
+export function removeUploadedFile(
+  token: string,
+  organizationId: string,
+  batchId: string,
+  fileId: string
+): Promise<void> {
+  return request<void>(`/import-batches/${batchId}/files/${fileId}`, {
+    method: "DELETE",
+    token,
+    organizationId,
+  });
+}
+
+export async function downloadDocumentBlob(
+  token: string,
+  organizationId: string,
+  documentId: string,
+  filename: string
+): Promise<void> {
+  const response = await fetch(`/api/v1/documents/${documentId}/download`, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "X-Organization-Id": organizationId,
+    },
+  });
+  if (!response.ok) {
+    throw new ApiError(response.status, `Download denied or unavailable (${response.status})`);
+  }
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  try {
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
