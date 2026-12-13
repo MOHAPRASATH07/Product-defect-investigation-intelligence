@@ -2,11 +2,13 @@ import { type FormEvent, useCallback, useEffect, useState } from "react";
 import {
   downloadDocumentBlob,
   getImportBatch,
+  inspectImportBatch,
   listImportBatches,
   removeUploadedFile,
   uploadOnboardingFile,
 } from "../../services/api";
 import type { ImportBatchDetail, ImportBatchSummary, Role } from "../../types/api";
+import { FileInspectionPanel } from "./FileInspectionPanel";
 
 interface UploadPageProps {
   token: string;
@@ -23,11 +25,13 @@ function formatBytes(bytes: number): string {
 export function UploadPage({ token, organizationId, currentUserRole }: UploadPageProps) {
   const [batches, setBatches] = useState<ImportBatchSummary[]>([]);
   const [selectedBatch, setSelectedBatch] = useState<ImportBatchDetail | null>(null);
+  const [selectedFileId, setSelectedFileId] = useState<string | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [sourceDomain, setSourceDomain] = useState("nhtsa");
   const [sourceUrl, setSourceUrl] = useState("");
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
+  const [inspecting, setInspecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -42,8 +46,10 @@ export function UploadPage({ token, organizationId, currentUserRole }: UploadPag
       if (list.length > 0) {
         const detail = await getImportBatch(token, organizationId, list[0].id);
         setSelectedBatch(detail);
+        setSelectedFileId(detail.files[0]?.id ?? null);
       } else {
         setSelectedBatch(null);
+        setSelectedFileId(null);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load import batches");
@@ -61,6 +67,7 @@ export function UploadPage({ token, organizationId, currentUserRole }: UploadPag
     try {
       const detail = await getImportBatch(token, organizationId, batchId);
       setSelectedBatch(detail);
+      setSelectedFileId(detail.files[0]?.id ?? null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to inspect batch");
     }
@@ -79,6 +86,7 @@ export function UploadPage({ token, organizationId, currentUserRole }: UploadPag
         sourceUrl: sourceUrl.trim() || undefined,
       });
       setSelectedBatch(res.batch);
+      setSelectedFileId(res.uploaded_file.id);
       setSelectedFile(null);
       setSourceUrl("");
       setNotice(
@@ -90,6 +98,26 @@ export function UploadPage({ token, organizationId, currentUserRole }: UploadPag
       setError(err instanceof Error ? err.message : "Upload failed");
     } finally {
       setUploading(false);
+    }
+  }
+
+  async function handleInspectBatch(batchId: string) {
+    setInspecting(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const updated = await inspectImportBatch(token, organizationId, batchId);
+      setSelectedBatch(updated);
+      setSelectedFileId((prev) =>
+        updated.files.some((f) => f.id === prev) ? prev : (updated.files[0]?.id ?? null)
+      );
+      setNotice(`Inspection completed for batch ${updated.id.slice(0, 8)} (status: ${updated.status}).`);
+      const list = await listImportBatches(token, organizationId);
+      setBatches(list);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Batch inspection failed");
+    } finally {
+      setInspecting(false);
     }
   }
 
@@ -113,6 +141,9 @@ export function UploadPage({ token, organizationId, currentUserRole }: UploadPag
       setError(err instanceof Error ? err.message : "Download failed");
     }
   }
+
+  const inspectedFile =
+    selectedBatch?.files.find((f) => f.id === selectedFileId) ?? selectedBatch?.files[0] ?? null;
 
   return (
     <div className="space-y-6">
@@ -266,9 +297,21 @@ export function UploadPage({ token, organizationId, currentUserRole }: UploadPag
 
       {selectedBatch && (
         <section className="rounded-md border border-slate-200 bg-white p-4 space-y-3">
-          <h2 className="text-sm font-semibold text-slate-900">
-            Batch Files — <span className="font-mono text-xs">{selectedBatch.id}</span>
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-slate-900">
+              Batch Files — <span className="font-mono text-xs">{selectedBatch.id}</span>
+            </h2>
+            {isAdmin && selectedBatch.status !== "approved" && selectedBatch.files.length > 0 && (
+              <button
+                type="button"
+                disabled={inspecting}
+                onClick={() => void handleInspectBatch(selectedBatch.id)}
+                className="rounded bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+              >
+                {inspecting ? "Inspecting Structure & Pages..." : "Inspect Batch Files"}
+              </button>
+            )}
+          </div>
           {selectedBatch.files.length === 0 ? (
             <p className="text-sm text-slate-600">No files remain in this batch.</p>
           ) : (
@@ -280,52 +323,79 @@ export function UploadPage({ token, organizationId, currentUserRole }: UploadPag
                     <th scope="col" className="py-2 pr-4 font-medium">Filename</th>
                     <th scope="col" className="py-2 pr-4 font-medium">Verified Type</th>
                     <th scope="col" className="py-2 pr-4 font-medium">Size</th>
+                    <th scope="col" className="py-2 pr-4 font-medium">Status</th>
                     <th scope="col" className="py-2 pr-4 font-medium">SHA-256</th>
                     <th scope="col" className="py-2 font-medium">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {selectedBatch.files.map((f) => (
-                    <tr key={f.id}>
-                      <td className="py-2 pr-4 font-medium text-slate-900">
-                        {f.document.original_filename}
-                      </td>
-                      <td className="py-2 pr-4 font-mono text-xs text-slate-700">
-                        {f.document.document_type} ({f.document.mime_type})
-                      </td>
-                      <td className="py-2 pr-4 font-mono text-xs tabular-nums text-slate-700">
-                        {formatBytes(f.document.byte_size)}
-                      </td>
-                      <td className="py-2 pr-4 font-mono text-xs text-slate-600">
-                        {f.document.sha256.slice(0, 16)}...
-                      </td>
-                      <td className="py-2 flex gap-2">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            void handleDownload(f.document.id, f.document.original_filename)
-                          }
-                          className="rounded border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
-                        >
-                          Download Original
-                        </button>
-                        {isAdmin && selectedBatch.status !== "approved" && (
+                  {selectedBatch.files.map((f) => {
+                    const activeFile = inspectedFile?.id === f.id;
+                    return (
+                      <tr key={f.id}>
+                        <td className="py-2 pr-4 font-medium text-slate-900">
+                          {f.document.original_filename}
+                        </td>
+                        <td className="py-2 pr-4 font-mono text-xs text-slate-700">
+                          {f.document.document_type} ({f.document.mime_type})
+                        </td>
+                        <td className="py-2 pr-4 font-mono text-xs tabular-nums text-slate-700">
+                          {formatBytes(f.document.byte_size)}
+                        </td>
+                        <td className="py-2 pr-4 font-mono text-xs text-slate-700">
+                          {f.processing_status}
+                          {f.row_count !== null ? ` (${f.row_count})` : ""}
+                        </td>
+                        <td className="py-2 pr-4 font-mono text-xs text-slate-600">
+                          {f.document.sha256.slice(0, 16)}...
+                        </td>
+                        <td className="py-2 flex flex-wrap gap-2">
                           <button
                             type="button"
-                            onClick={() => void handleRemoveFile(selectedBatch.id, f.id)}
-                            className="rounded border border-rose-200 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-50"
+                            onClick={() => setSelectedFileId(f.id)}
+                            className={`rounded border px-2.5 py-1 text-xs font-medium ${
+                              activeFile
+                                ? "border-slate-900 bg-slate-900 text-white"
+                                : "border-slate-300 text-slate-700 hover:bg-slate-100"
+                            }`}
                           >
-                            Remove
+                            Inspect Details
                           </button>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void handleDownload(f.document.id, f.document.original_filename)
+                            }
+                            className="rounded border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                          >
+                            Download Original
+                          </button>
+                          {isAdmin && selectedBatch.status !== "approved" && (
+                            <button
+                              type="button"
+                              onClick={() => void handleRemoveFile(selectedBatch.id, f.id)}
+                              className="rounded border border-rose-200 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-50"
+                            >
+                              Remove
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
           )}
         </section>
+      )}
+
+      {selectedBatch && inspectedFile && (
+        <FileInspectionPanel
+          token={token}
+          organizationId={organizationId}
+          file={inspectedFile}
+        />
       )}
     </div>
   );

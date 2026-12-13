@@ -16,8 +16,11 @@ from app.api.deps import OrgContext, get_org_context, require_roles
 from app.core.security import Role
 from app.db.session import get_db
 from app.models.document import Document
+from app.models.document_page import DocumentPage
 from app.models.import_batch import ImportBatch, ImportFile, ProcessingJob
 from app.schemas.upload import (
+    DocumentPagesResponse,
+    DocumentPageSummary,
     DocumentSummary,
     ImportBatchDetail,
     ImportBatchSummary,
@@ -26,6 +29,7 @@ from app.schemas.upload import (
     UploadResponse,
 )
 from app.services.audit import record_audit_event
+from app.services.inspection import inspect_import_batch
 from app.services.uploads import resolve_private_storage_path, store_validated_upload
 
 router = APIRouter(tags=["onboarding-uploads"])
@@ -58,6 +62,7 @@ def _build_batch_detail(db: Session, batch: ImportBatch) -> ImportBatchDetail:
             processing_status=imp_file.processing_status,
             row_count=imp_file.row_count,
             encoding_detected=imp_file.encoding_detected,
+            inspection_summary=imp_file.inspection_summary,
             created_at=imp_file.created_at,
             document=DocumentSummary.model_validate(doc, from_attributes=True),
         )
@@ -189,6 +194,7 @@ async def upload_file(
         processing_status=imp_file.processing_status,
         row_count=imp_file.row_count,
         encoding_detected=imp_file.encoding_detected,
+        inspection_summary=imp_file.inspection_summary,
         created_at=imp_file.created_at,
         document=DocumentSummary.model_validate(doc, from_attributes=True),
     )
@@ -326,4 +332,73 @@ def download_document(
         media_type=doc.mime_type,
         filename=doc.original_filename,
         headers={"X-Content-Type-Options": "nosniff"},
+    )
+
+
+@router.post("/import-batches/{batch_id}/inspect", response_model=ImportBatchDetail)
+def inspect_batch(
+    batch_id: UUID,
+    ctx: Annotated[OrgContext, Depends(require_roles(Role.ORG_ADMIN))],
+    db: Annotated[Session, Depends(get_db)],
+) -> ImportBatchDetail:
+    batch = db.execute(
+        select(ImportBatch).where(
+            ImportBatch.id == batch_id,
+            ImportBatch.organization_id == ctx.organization.id,
+        )
+    ).scalar_one_or_none()
+    if batch is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Import batch not found")
+    if batch.status == "approved":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Cannot re-inspect an already approved batch",
+        )
+
+    file_count = db.execute(
+        select(func.count(ImportFile.id)).where(
+            ImportFile.batch_id == batch.id,
+            ImportFile.organization_id == ctx.organization.id,
+        )
+    ).scalar_one()
+    if int(file_count) == 0:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Batch contains no files to inspect",
+        )
+
+    inspect_import_batch(db, batch=batch, actor_id=ctx.user.id)
+    detail = _build_batch_detail(db, batch)
+    db.commit()
+    return detail
+
+
+@router.get("/documents/{document_id}/pages", response_model=DocumentPagesResponse)
+def get_document_pages(
+    document_id: UUID,
+    ctx: Annotated[OrgContext, Depends(get_org_context)],
+    db: Annotated[Session, Depends(get_db)],
+) -> DocumentPagesResponse:
+    doc = db.execute(
+        select(Document).where(
+            Document.id == document_id,
+            Document.organization_id == ctx.organization.id,
+        )
+    ).scalar_one_or_none()
+    if doc is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found")
+
+    pages = db.execute(
+        select(DocumentPage)
+        .where(
+            DocumentPage.document_id == doc.id,
+            DocumentPage.organization_id == ctx.organization.id,
+        )
+        .order_by(DocumentPage.page_number.asc())
+    ).scalars().all()
+
+    return DocumentPagesResponse(
+        document=DocumentSummary.model_validate(doc, from_attributes=True),
+        total_pages=len(pages),
+        pages=[DocumentPageSummary.model_validate(p, from_attributes=True) for p in pages],
     )

@@ -35,6 +35,8 @@ class Settings(BaseSettings):
     storage_root: str = str(Path(__file__).resolve().parents[3] / "storage")
     max_upload_bytes: int = 100 * 1024 * 1024  # 100 MB default
     max_zip_uncompressed_bytes: int = 250 * 1024 * 1024  # 250 MB decompression guard
+    max_pdf_pages: int = 200
+    max_tabular_inspect_rows: int = 200_000
 
     @property
     def cors_origin_list(self) -> list[str]:

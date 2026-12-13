@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import uuid
 from datetime import UTC, datetime
+from typing import Any
 
 from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -49,7 +50,7 @@ class ImportBatch(Base):
 
 
 class ImportFile(Base):
-    """Links an uploaded Document to an ImportBatch with per-file status."""
+    """Links an uploaded Document to an ImportBatch with per-file inspection state."""
 
     __tablename__ = "import_files"
 
@@ -75,6 +76,7 @@ class ImportFile(Base):
     processing_status: Mapped[str] = mapped_column(String(40), nullable=False, default="uploaded")
     row_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
     encoding_detected: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    inspection_summary: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,

@@ -85,6 +85,93 @@ export interface DocumentSummary {
   created_at: string;
 }
 
+export interface TabularColumnProfile {
+  index: number;
+  name: string;
+  is_empty_header: boolean;
+  inferred_type: string;
+  sampled_rows: number;
+  non_empty_in_sample: number;
+  sample_values: string[];
+}
+
+export interface TabularMismatchSample {
+  row_number: number;
+  expected_columns: number;
+  actual_columns: number;
+  raw_preview: string[];
+}
+
+export interface TabularInspectionSummary {
+  kind: "tabular";
+  format: string;
+  encoding_detected: string;
+  delimiter: string | null;
+  sheet_names: string[];
+  active_sheet: string | null;
+  header_names: string[];
+  column_count: number;
+  row_count: number;
+  empty_columns: number[];
+  duplicate_headers: string[];
+  column_profiles: TabularColumnProfile[];
+  sample_rows: string[][];
+  column_mismatch_count: number;
+  column_mismatch_samples: TabularMismatchSample[];
+  truncated_at_row_limit: boolean;
+  warnings: string[];
+}
+
+export interface DocumentInspectionSummary {
+  kind: "document";
+  format: string;
+  page_count: number;
+  pages_inspected: number;
+  extraction_methods: string[];
+  total_tables_detected: number;
+  total_chars_extracted: number;
+  low_confidence_pages: number[];
+  truncated_at_page_limit: boolean;
+  warnings: string[];
+}
+
+export interface InspectionErrorSummary {
+  kind: "error";
+  error: string;
+}
+
+export type InspectionSummary =
+  | TabularInspectionSummary
+  | DocumentInspectionSummary
+  | InspectionErrorSummary;
+
+export interface ExtractedTablePayload {
+  table_index: number;
+  headers: string[];
+  rows: string[][];
+  total_rows: number;
+}
+
+export interface DocumentPageSummary {
+  id: string;
+  document_id: string;
+  page_number: number;
+  extracted_text: string;
+  extraction_method: string;
+  confidence: string;
+  tables_json: ExtractedTablePayload[];
+  warnings_json: string[];
+  char_count: number;
+  image_count: number;
+  created_at: string;
+}
+
+export interface DocumentPagesResponse {
+  document: DocumentSummary;
+  total_pages: number;
+  pages: DocumentPageSummary[];
+}
+
 export interface ImportFileSummary {
   id: string;
   batch_id: string;
@@ -92,6 +179,7 @@ export interface ImportFileSummary {
   processing_status: string;
   row_count: number | null;
   encoding_detected: string | null;
+  inspection_summary: InspectionSummary | null;
   created_at: string;
   document: DocumentSummary;
 }

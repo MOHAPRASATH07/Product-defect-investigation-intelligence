@@ -1,6 +1,7 @@
 import type {
   AuditEventResponse,
   AuthTokenResponse,
+  DocumentPagesResponse,
   HealthStatus,
   ImportBatchDetail,
   ImportBatchSummary,
@@ -263,3 +264,27 @@ export async function downloadDocumentBlob(
     URL.revokeObjectURL(url);
   }
 }
+
+export function inspectImportBatch(
+  token: string,
+  organizationId: string,
+  batchId: string
+): Promise<ImportBatchDetail> {
+  return request<ImportBatchDetail>(`/import-batches/${batchId}/inspect`, {
+    method: "POST",
+    token,
+    organizationId,
+  });
+}
+
+export function getDocumentPages(
+  token: string,
+  organizationId: string,
+  documentId: string
+): Promise<DocumentPagesResponse> {
+  return request<DocumentPagesResponse>(`/documents/${documentId}/pages`, {
+    token,
+    organizationId,
+  });
+}
+
