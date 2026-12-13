@@ -530,3 +530,226 @@ export function getRecallCampaignDetail(
   });
 }
 
+export function listCandidateSuppliers(
+  token: string,
+  organizationId: string,
+  verificationStatus?: string
+): Promise<import("../types/api").CandidateSupplierResponse[]> {
+  const qs = verificationStatus
+    ? `?verification_status=${encodeURIComponent(verificationStatus)}`
+    : "";
+  return request<import("../types/api").CandidateSupplierResponse[]>(
+    `/suppliers/candidates${qs}`,
+    { token, organizationId }
+  );
+}
+
+export function confirmCandidateSupplier(
+  token: string,
+  organizationId: string,
+  supplierId: string,
+  payload: { decision: "verified" | "rejected"; review_notes?: string }
+): Promise<import("../types/api").CandidateSupplierResponse> {
+  return request<import("../types/api").CandidateSupplierResponse>(
+    `/suppliers/candidates/${supplierId}/confirm`,
+    {
+      method: "POST",
+      token,
+      organizationId,
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export function listInvestigations(
+  token: string,
+  organizationId: string,
+  opts?: {
+    q?: string;
+    sourceType?: string;
+    stage?: string;
+    status?: string;
+    limit?: number;
+    offset?: number;
+  }
+): Promise<import("../types/api").InvestigationsPageResponse> {
+  const params = new URLSearchParams();
+  if (opts?.q) params.set("q", opts.q);
+  if (opts?.sourceType) params.set("source_type", opts.sourceType);
+  if (opts?.stage) params.set("stage", opts.stage);
+  if (opts?.status) params.set("status", opts.status);
+  if (opts?.limit !== undefined) params.set("limit", String(opts.limit));
+  if (opts?.offset !== undefined) params.set("offset", String(opts.offset));
+  const qs = params.toString() ? `?${params.toString()}` : "";
+  return request<import("../types/api").InvestigationsPageResponse>(`/investigations${qs}`, {
+    token,
+    organizationId,
+  });
+}
+
+export function createInvestigation(
+  token: string,
+  organizationId: string,
+  payload: {
+    title: string;
+    problem_description?: string;
+    containment_notes?: string;
+    priority?: "low" | "medium" | "high" | "critical";
+    due_date?: string;
+    recall_campaign_id?: string;
+    quality_record_ids?: string[];
+  }
+): Promise<import("../types/api").InvestigationDetail> {
+  return request<import("../types/api").InvestigationDetail>("/investigations", {
+    method: "POST",
+    token,
+    organizationId,
+    body: JSON.stringify(payload),
+  });
+}
+
+export function getInvestigationDetail(
+  token: string,
+  organizationId: string,
+  investigationId: string
+): Promise<import("../types/api").InvestigationDetail> {
+  return request<import("../types/api").InvestigationDetail>(
+    `/investigations/${investigationId}`,
+    { token, organizationId }
+  );
+}
+
+export function transitionInvestigationStage(
+  token: string,
+  organizationId: string,
+  investigationId: string,
+  payload: {
+    target_stage: import("../types/api").InvestigationStage;
+    containment_notes?: string;
+    notes?: string;
+  }
+): Promise<import("../types/api").InvestigationDetail> {
+  return request<import("../types/api").InvestigationDetail>(
+    `/investigations/${investigationId}/stage-transition`,
+    {
+      method: "POST",
+      token,
+      organizationId,
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export function addRootCauseHypothesis(
+  token: string,
+  organizationId: string,
+  investigationId: string,
+  payload: {
+    description: string;
+    evidence_summary?: string;
+    supporting_document_id?: string;
+    confidence?: "high" | "medium" | "low";
+  }
+): Promise<import("../types/api").InvestigationDetail> {
+  return request<import("../types/api").InvestigationDetail>(
+    `/investigations/${investigationId}/hypotheses`,
+    {
+      method: "POST",
+      token,
+      organizationId,
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export function approveRootCauseHypothesis(
+  token: string,
+  organizationId: string,
+  investigationId: string,
+  hypothesisId: string,
+  payload: { decision: "confirmed" | "rejected"; review_notes?: string }
+): Promise<import("../types/api").InvestigationDetail> {
+  return request<import("../types/api").InvestigationDetail>(
+    `/investigations/${investigationId}/hypotheses/${hypothesisId}/approve`,
+    {
+      method: "POST",
+      token,
+      organizationId,
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export function addCorrectiveAction(
+  token: string,
+  organizationId: string,
+  investigationId: string,
+  payload: {
+    root_cause_id?: string;
+    action_type?: "containment" | "internal_capa" | "scar";
+    description: string;
+    action_status?: "planned" | "in_progress" | "implemented";
+    due_date?: string;
+  }
+): Promise<import("../types/api").InvestigationDetail> {
+  return request<import("../types/api").InvestigationDetail>(
+    `/investigations/${investigationId}/actions`,
+    {
+      method: "POST",
+      token,
+      organizationId,
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export function addActionVerification(
+  token: string,
+  organizationId: string,
+  actionId: string,
+  payload: {
+    method: string;
+    verification_status:
+      | "unknown_insufficient_evidence"
+      | "verified_effective"
+      | "verification_failed"
+      | "recurrence_observed";
+    verification_result: string;
+    observation_period_days?: number;
+    evidence_document_id?: string;
+    evidence_notes?: string;
+  }
+): Promise<import("../types/api").VerificationResponse> {
+  return request<import("../types/api").VerificationResponse>(
+    `/actions/${actionId}/verifications`,
+    {
+      method: "POST",
+      token,
+      organizationId,
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export function addActionRecurrence(
+  token: string,
+  organizationId: string,
+  actionId: string,
+  payload: {
+    evidence_excerpt: string;
+    quality_record_id?: string;
+    related_recall_id?: string;
+  }
+): Promise<import("../types/api").RecurrenceEventResponse> {
+  return request<import("../types/api").RecurrenceEventResponse>(
+    `/actions/${actionId}/recurrences`,
+    {
+      method: "POST",
+      token,
+      organizationId,
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+

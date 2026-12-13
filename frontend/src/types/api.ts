@@ -526,3 +526,126 @@ export interface RecallCampaignDetail {
   linked_records: QualityRecordSummary[];
   linked_documents: DocumentSummary[];
 }
+
+export type InvestigationStage = "D1" | "D2" | "D3" | "D4" | "D5" | "D6" | "D7" | "D8";
+
+export interface CandidateSupplierResponse {
+  id: string;
+  organization_id: string;
+  external_reference: string | null;
+  name: string;
+  verification_status: string;
+  source_excerpt: string | null;
+  source_record_key: string | null;
+  provenance_id: string | null;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  review_notes: string | null;
+  created_at: string;
+}
+
+export interface RootCauseHypothesisResponse {
+  id: string;
+  investigation_id: string;
+  description: string;
+  evidence_summary: string | null;
+  supporting_document_id: string | null;
+  status: string;
+  confidence: string;
+  proposed_by: string | null;
+  reviewer_id: string | null;
+  reviewed_at: string | null;
+  review_notes: string | null;
+  created_at: string;
+}
+
+export interface VerificationResponse {
+  id: string;
+  corrective_action_id: string;
+  method: string;
+  verification_status: string;
+  verification_result: string;
+  observation_period_days: number | null;
+  verified_by: string | null;
+  verified_at: string;
+  evidence_document_id: string | null;
+  evidence_notes: string | null;
+  is_effective: boolean;
+  created_at: string;
+}
+
+export interface RecurrenceEventResponse {
+  id: string;
+  related_action_id: string | null;
+  related_recall_id: string | null;
+  quality_record_id: string | null;
+  observed_at: string;
+  evidence_excerpt: string;
+  recorded_by: string | null;
+  created_at: string;
+}
+
+export interface CorrectiveActionResponse {
+  id: string;
+  investigation_id: string;
+  root_cause_id: string | null;
+  action_type: string;
+  description: string;
+  action_status: string;
+  implementation_status: string;
+  due_date: string | null;
+  implemented_at: string | null;
+  created_at: string;
+  verifications: VerificationResponse[];
+  recurrences: RecurrenceEventResponse[];
+}
+
+export interface InvestigationSummary {
+  id: string;
+  external_reference: string | null;
+  title: string;
+  source_type: string;
+  current_stage: InvestigationStage;
+  status: string;
+  priority: string;
+  opened_date: string | null;
+  closed_date: string | null;
+  campno: string | null;
+  linked_records_count: number;
+  confirmed_root_causes_count: number;
+  actions_count: number;
+  updated_at: string;
+}
+
+export interface InvestigationsPageResponse {
+  total: number;
+  limit: number;
+  offset: number;
+  items: InvestigationSummary[];
+}
+
+export interface InvestigationDetail {
+  id: string;
+  organization_id: string;
+  external_reference: string | null;
+  title: string;
+  summary: string | null;
+  problem_description: string | null;
+  containment_notes: string | null;
+  source_type: string;
+  current_stage: InvestigationStage;
+  status: string;
+  priority: string;
+  opened_date: string | null;
+  closed_date: string | null;
+  due_date: string | null;
+  recall_campaign: RecallCampaignBrief | null;
+  recall_remedy: RecallRemedyBrief | null;
+  linked_records: QualityRecordSummary[];
+  linked_documents: DocumentSummary[];
+  hypotheses: RootCauseHypothesisResponse[];
+  actions: CorrectiveActionResponse[];
+  created_at: string;
+  updated_at: string;
+}
+

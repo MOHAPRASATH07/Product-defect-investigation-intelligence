@@ -11,6 +11,15 @@ from app.models.imported_records import (
     RecallRemedy,
     SourceProvenance,
 )
+from app.models.investigation import (
+    CorrectiveAction,
+    Investigation,
+    InvestigationRecord,
+    RecurrenceEvent,
+    RootCauseHypothesis,
+    Supplier,
+    Verification,
+)
 from app.models.mapping_template import MappingTemplate
 from app.models.membership import Membership
 from app.models.organization import Organization
@@ -21,10 +30,13 @@ from app.models.workflow_template import WorkflowTemplate
 __all__ = [
     "AuditEvent",
     "Component",
+    "CorrectiveAction",
     "Document",
     "DocumentPage",
     "ImportBatch",
     "ImportFile",
+    "Investigation",
+    "InvestigationRecord",
     "Manufacturer",
     "MappingTemplate",
     "Membership",
@@ -34,8 +46,12 @@ __all__ = [
     "QualityRecord",
     "RecallCampaign",
     "RecallRemedy",
+    "RecurrenceEvent",
+    "RootCauseHypothesis",
     "SourceProvenance",
+    "Supplier",
     "User",
     "ValidationIssue",
+    "Verification",
     "WorkflowTemplate",
 ]

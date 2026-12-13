@@ -44,6 +44,10 @@ from app.models.user import User  # noqa: E402
 from app.schemas.mapping import ColumnMappingDecision, ConfirmBatchMappingRequest  # noqa: E402
 from app.schemas.validation import ApproveImportBatchRequest  # noqa: E402
 from app.services.inspection import inspect_import_batch  # noqa: E402
+from app.services.investigations import (  # noqa: E402
+    extract_candidate_suppliers_from_sources,
+    sync_nhtsa_investigations_from_records,
+)
 from app.services.mapping import confirm_batch_mapping, suggest_mappings_for_batch  # noqa: E402
 from app.services.uploads import store_validated_upload  # noqa: E402
 from app.services.validation import approve_import_batch, validate_import_batch  # noqa: E402
@@ -200,6 +204,7 @@ def _ensure_demo_org_and_users(db: Session) -> tuple[Organization, User]:
 
     for email, role in (
         ("alpha.admin@test-tenant.local", Role.ORG_ADMIN),
+        ("alpha.manager@test-tenant.local", Role.QUALITY_MANAGER),
         ("alpha.engineer@test-tenant.local", Role.QUALITY_ENGINEER),
     ):
         u = db.execute(select(User).where(User.email == email)).scalar_one_or_none()
@@ -433,6 +438,13 @@ def _reset_demo_org() -> None:
             {"oid": str(DEMO_ORG_ID)},
         )
         for tbl in (
+            "recurrence_events",
+            "verifications",
+            "corrective_actions",
+            "root_cause_hypotheses",
+            "investigation_records",
+            "investigations",
+            "suppliers",
             "quality_records",
             "recall_remedies",
             "recall_campaigns",
@@ -505,6 +517,8 @@ async def main() -> None:
             admin=admin,
             idempotency_key="curated-nhtsa-pdfs-v1",
         )
+        res_investigations = sync_nhtsa_investigations_from_records(db, organization_id=org.id)
+        res_suppliers = extract_candidate_suppliers_from_sources(db, organization_id=org.id)
         db.commit()
 
     print(
@@ -515,6 +529,11 @@ async def main() -> None:
                 "investigations_batch": res_inv,
                 "complaints_batch": res_cmpl,
                 "part573_pdfs_batch": res_pdfs,
+                "grouped_nhtsa_investigations": {"created_count": res_investigations},
+                "candidate_suppliers": {
+                    "created_count": len(res_suppliers),
+                    "names": [s.name for s in res_suppliers],
+                },
             },
             indent=2,
         )

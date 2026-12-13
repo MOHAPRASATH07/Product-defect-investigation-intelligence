@@ -49,6 +49,11 @@ TEST_TENANTS = [
                 "full_name": "Alpha Test Engineer",
                 "role": Role.QUALITY_ENGINEER,
             },
+            {
+                "email": "alpha.manager@test-tenant.local",
+                "full_name": "Alpha Test Quality Manager",
+                "role": Role.QUALITY_MANAGER,
+            },
         ],
     },
     {
@@ -145,6 +150,7 @@ def seed_test_tenants(db: Session) -> dict[str, str]:
                     resource_id=str(membership.id),
                     details={"email": u.email, "role": user_spec["role"].value},
                 )
+        db.flush()
 
     db.commit()
     return {slug: str(oid) for slug, oid in org_ids.items()}

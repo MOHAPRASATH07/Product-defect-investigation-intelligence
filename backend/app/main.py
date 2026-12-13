@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.v1.audit import router as audit_router
 from app.api.v1.auth import router as auth_router
 from app.api.v1.health import router as health_router
+from app.api.v1.investigations import router as investigations_router
 from app.api.v1.mapping import router as mapping_router
 from app.api.v1.members import router as members_router
 from app.api.v1.organizations import router as organizations_router
@@ -43,6 +44,7 @@ def create_app() -> FastAPI:
     app.include_router(mapping_router, prefix=settings.api_v1_prefix)
     app.include_router(validation_router, prefix=settings.api_v1_prefix)
     app.include_router(records_router, prefix=settings.api_v1_prefix)
+    app.include_router(investigations_router, prefix=settings.api_v1_prefix)
     return app
 
 
