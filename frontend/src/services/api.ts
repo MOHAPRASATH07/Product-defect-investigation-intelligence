@@ -15,6 +15,10 @@ import type {
   MemberResponse,
   MeResponse,
   OrganizationResponse,
+  QualityRecordDetail,
+  QualityRecordsPageResponse,
+  RecallCampaignDetail,
+  RecallCampaignsPageResponse,
   Role,
   UploadResponse,
   ValidationIssueResponse,
@@ -447,6 +451,80 @@ export function retryImportBatch(
 ): Promise<ImportBatchDetail> {
   return request<ImportBatchDetail>(`/import-batches/${batchId}/retry`, {
     method: "POST",
+    token,
+    organizationId,
+  });
+}
+
+export function listQualityRecords(
+  token: string,
+  organizationId: string,
+  opts?: {
+    q?: string;
+    recordType?: string;
+    dateStatus?: string;
+    status?: string;
+    campno?: string;
+    limit?: number;
+    offset?: number;
+  }
+): Promise<QualityRecordsPageResponse> {
+  const params = new URLSearchParams();
+  if (opts?.q) params.set("q", opts.q);
+  if (opts?.recordType) params.set("record_type", opts.recordType);
+  if (opts?.dateStatus) params.set("date_status", opts.dateStatus);
+  if (opts?.status) params.set("status", opts.status);
+  if (opts?.campno) params.set("campno", opts.campno);
+  if (opts?.limit !== undefined) params.set("limit", String(opts.limit));
+  if (opts?.offset !== undefined) params.set("offset", String(opts.offset));
+  const qs = params.toString() ? `?${params.toString()}` : "";
+  return request<QualityRecordsPageResponse>(`/quality-records${qs}`, { token, organizationId });
+}
+
+export function getQualityRecordDetail(
+  token: string,
+  organizationId: string,
+  recordId: string
+): Promise<QualityRecordDetail> {
+  return request<QualityRecordDetail>(`/quality-records/${recordId}`, { token, organizationId });
+}
+
+export function updateQualityRecord(
+  token: string,
+  organizationId: string,
+  recordId: string,
+  payload: { corrected_description?: string | null; status?: string }
+): Promise<QualityRecordDetail> {
+  return request<QualityRecordDetail>(`/quality-records/${recordId}`, {
+    method: "PATCH",
+    token,
+    organizationId,
+    body: JSON.stringify(payload),
+  });
+}
+
+export function listRecallCampaigns(
+  token: string,
+  organizationId: string,
+  opts?: { q?: string; dateRangeWarning?: boolean; limit?: number; offset?: number }
+): Promise<RecallCampaignsPageResponse> {
+  const params = new URLSearchParams();
+  if (opts?.q) params.set("q", opts.q);
+  if (opts?.dateRangeWarning !== undefined) {
+    params.set("date_range_warning", String(opts.dateRangeWarning));
+  }
+  if (opts?.limit !== undefined) params.set("limit", String(opts.limit));
+  if (opts?.offset !== undefined) params.set("offset", String(opts.offset));
+  const qs = params.toString() ? `?${params.toString()}` : "";
+  return request<RecallCampaignsPageResponse>(`/recall-campaigns${qs}`, { token, organizationId });
+}
+
+export function getRecallCampaignDetail(
+  token: string,
+  organizationId: string,
+  campaignId: string
+): Promise<RecallCampaignDetail> {
+  return request<RecallCampaignDetail>(`/recall-campaigns/${campaignId}`, {
     token,
     organizationId,
   });

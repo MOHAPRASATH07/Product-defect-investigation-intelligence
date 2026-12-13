@@ -183,7 +183,7 @@ def inspect_tabular_file(file_path: Path, doc_type: str) -> tuple[str, int, dict
     encoding = _detect_text_encoding(file_path)
     delimiter = _detect_delimiter(file_path, encoding, doc_type)
     with file_path.open("r", encoding=encoding, errors="replace", newline="") as handle:
-        reader = csv.reader(handle, delimiter=delimiter)
+        reader = build_delimited_reader(handle, delimiter=delimiter, doc_type=doc_type)
         return _profile_row_iterator(
             ([_clean_text(cell) for cell in row] for row in reader),
             encoding=encoding,
@@ -194,6 +194,13 @@ def inspect_tabular_file(file_path: Path, doc_type: str) -> tuple[str, int, dict
             max_rows=max_rows,
             warnings=warnings,
         )
+
+
+def build_delimited_reader(handle: Any, *, delimiter: str, doc_type: str) -> Any:
+    """Create a csv.reader respecting raw unquoted TSV flat files (e.g., NHTSA)."""
+    if doc_type == "tsv" and delimiter == "\t":
+        return csv.reader(handle, delimiter="\t", quoting=csv.QUOTE_NONE)
+    return csv.reader(handle, delimiter=delimiter)
 
 
 def _profile_row_iterator(

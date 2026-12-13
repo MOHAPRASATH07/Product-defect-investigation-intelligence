@@ -382,3 +382,147 @@ export interface ApproveImportBatchResponse {
   batch: ImportBatchDetail;
   already_approved: boolean;
 }
+
+export interface ManufacturerBrief {
+  id: string;
+  name: string;
+  external_reference: string | null;
+}
+
+export interface ComponentBrief {
+  id: string;
+  name: string;
+  component_code: string | null;
+}
+
+export interface PartBrief {
+  id: string;
+  part_number_raw: string;
+  part_number_normalized: string | null;
+  is_anomalous_part_string: boolean;
+  description: string | null;
+}
+
+export interface RecallRemedyBrief {
+  id: string;
+  remedy_summary: string;
+  owner_notification_date: string | null;
+}
+
+export interface RecallCampaignBrief {
+  id: string;
+  campno: string;
+  mfg_campno: string | null;
+  influenced_by: string | null;
+  potential_units_affected: number | null;
+  report_received_date: string | null;
+  mfg_begin_date: string | null;
+  mfg_end_date: string | null;
+  date_range_warning: boolean;
+  defect_summary: string | null;
+  consequence_summary: string | null;
+  notes: string | null;
+  do_not_drive: string | null;
+  park_outside: string | null;
+}
+
+export interface ProvenanceDetail {
+  provenance_id: string;
+  batch_id: string;
+  import_file_id: string;
+  document_id: string;
+  original_filename: string;
+  document_sha256: string;
+  source_url: string | null;
+  source_row: number;
+  source_record_key: string | null;
+  imported_at: string;
+  raw_payload: Record<string, unknown>;
+}
+
+export interface QualityRecordSummary {
+  id: string;
+  record_type: string;
+  external_reference: string | null;
+  status: string;
+  date_status: string;
+  incident_date: string | null;
+  manufacturer_name: string | null;
+  component_name: string | null;
+  part_number_raw: string | null;
+  is_anomalous_part_string: boolean;
+  recall_campaign_id: string | null;
+  campno: string | null;
+  date_range_warning: boolean;
+  defect_description_preview: string | null;
+  has_human_correction: boolean;
+  source_filename: string;
+  batch_id: string;
+  source_row: number;
+  updated_at: string;
+}
+
+export interface QualityRecordsPageResponse {
+  total: number;
+  limit: number;
+  offset: number;
+  counts_by_type: Record<string, number>;
+  items: QualityRecordSummary[];
+}
+
+export interface QualityRecordDetail {
+  id: string;
+  organization_id: string;
+  record_type: string;
+  external_reference: string | null;
+  status: string;
+  date_status: string;
+  incident_date: string | null;
+  severity_flags: Record<string, unknown>;
+  defect_description: string | null;
+  corrected_description: string | null;
+  manufacturer: ManufacturerBrief | null;
+  supplier_status: string;
+  component: ComponentBrief | null;
+  part: PartBrief | null;
+  recall_campaign: RecallCampaignBrief | null;
+  recall_remedy: RecallRemedyBrief | null;
+  internal_capa_status: string;
+  provenance: ProvenanceDetail;
+  linked_documents: DocumentSummary[];
+  edit_history: AuditEventResponse[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface RecallCampaignSummary {
+  id: string;
+  campno: string;
+  mfg_campno: string | null;
+  manufacturer_name: string | null;
+  influenced_by: string | null;
+  potential_units_affected: number | null;
+  report_received_date: string | null;
+  mfg_begin_date: string | null;
+  mfg_end_date: string | null;
+  date_range_warning: boolean;
+  remedy_summary: string | null;
+  linked_records_count: number;
+}
+
+export interface RecallCampaignsPageResponse {
+  total: number;
+  limit: number;
+  offset: number;
+  items: RecallCampaignSummary[];
+}
+
+export interface RecallCampaignDetail {
+  campaign: RecallCampaignBrief;
+  manufacturer: ManufacturerBrief | null;
+  supplier_status: string;
+  remedy: RecallRemedyBrief | null;
+  internal_capa_status: string;
+  linked_records: QualityRecordSummary[];
+  linked_documents: DocumentSummary[];
+}

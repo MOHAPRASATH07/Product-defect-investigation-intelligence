@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import csv
 import re
 import uuid
 from collections import Counter
@@ -136,8 +135,10 @@ def _iter_tabular_rows(
     if not delimiter:
         delimiter = "\t" if doc_type == "tsv" else ","
 
+    from app.services.inspection import build_delimited_reader
+
     with file_path.open("r", encoding=encoding, errors="replace", newline="") as handle:
-        reader = csv.reader(handle, delimiter=str(delimiter))
+        reader = build_delimited_reader(handle, delimiter=str(delimiter), doc_type=doc_type)
         next(reader, None)  # skip header row
         for idx, row in enumerate(reader, start=2):
             if idx - 1 > max_rows:
@@ -880,6 +881,12 @@ def approve_import_batch(
             )
 
             inc_state, inc_dt = parse_source_date(mapped.get("incident_date", ""))
+            if inc_dt is None:
+                if mapped.get("report_received_date"):
+                    _, inc_dt = parse_source_date(mapped.get("report_received_date", ""))
+                elif mapped.get("opened_date"):
+                    _, inc_dt = parse_source_date(mapped.get("opened_date", ""))
+
             date_status = "valid"
             if campaign and campaign.date_range_warning:
                 date_status = "inconsistent_date_range"
@@ -888,6 +895,8 @@ def approve_import_batch(
 
             if batch.source_domain == "company_export":
                 rec_type = "ncr"
+            elif mapped.get("investigation_number") and not src_id:
+                rec_type = "nhtsa_investigation"
             elif campaign is not None and not mapped.get("external_incident_ref"):
                 rec_type = "recall_item"
             else:

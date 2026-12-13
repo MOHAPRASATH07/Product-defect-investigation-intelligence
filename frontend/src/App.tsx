@@ -3,10 +3,11 @@ import { AuditHistoryPage } from "./features/audit/AuditHistoryPage";
 import { AuthScreen } from "./features/auth/AuthScreen";
 import { TeamSettingsPage } from "./features/admin/TeamSettingsPage";
 import { UploadPage } from "./features/onboarding/UploadPage";
+import { QualityRecordsPage } from "./features/records/QualityRecordsPage";
 import { createOrganization, fetchHealth, fetchMe } from "./services/api";
 import type { AuthTokenResponse, HealthStatus, MembershipSummary, UserSummary } from "./types/api";
 
-type ActiveTab = "onboarding" | "team" | "audit" | "foundation";
+type ActiveTab = "records" | "onboarding" | "team" | "audit" | "foundation";
 
 export function App() {
   const [token, setToken] = useState<string | null>(() => localStorage.getItem("sqip_token"));
@@ -15,7 +16,7 @@ export function App() {
   const [activeOrgId, setActiveOrgId] = useState<string | null>(() =>
     localStorage.getItem("sqip_org_id")
   );
-  const [activeTab, setActiveTab] = useState<ActiveTab>("onboarding");
+  const [activeTab, setActiveTab] = useState<ActiveTab>("records");
 
   const [health, setHealth] = useState<HealthStatus | null>(null);
   const [healthLoading, setHealthLoading] = useState(false);
@@ -136,7 +137,7 @@ export function App() {
                 Product Defect Investigation Intelligence Platform
               </p>
               <p className="text-xs text-slate-500">
-                Milestone 1 · Auth, RBAC &amp; PostgreSQL FORCE RLS Isolation
+                Milestone 3 · Curated NHTSA Onboarding &amp; Quality Records Explorer
               </p>
             </div>
           </div>
@@ -186,6 +187,20 @@ export function App() {
           <aside className="w-60 shrink-0 hidden md:block">
             <nav aria-label="Primary" className="rounded-md border border-slate-200 bg-white p-2">
               <ul className="space-y-1">
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("records")}
+                    aria-current={activeTab === "records" ? "page" : undefined}
+                    className={`w-full text-left rounded px-3 py-2 text-sm font-medium ${
+                      activeTab === "records"
+                        ? "bg-slate-900 text-white"
+                        : "text-slate-700 hover:bg-slate-100"
+                    }`}
+                  >
+                    Quality Records
+                  </button>
+                </li>
                 <li>
                   <button
                     type="button"
@@ -351,6 +366,12 @@ export function App() {
                 </button>
               </form>
             </section>
+          ) : activeTab === "records" ? (
+            <QualityRecordsPage
+              token={token}
+              organizationId={activeMembership.organization_id}
+              currentUserRole={activeMembership.role}
+            />
           ) : activeTab === "onboarding" ? (
             <UploadPage
               token={token}
