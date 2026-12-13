@@ -1,0 +1,759 @@
+{
+  "audited_at_utc": "2026-12-13T04:17:55.191050+00:00",
+  "remote_headers": {
+    "investigations": {
+      "url": "https://static.nhtsa.gov/odi/ffdd/inv/FLAT_INV.zip",
+      "status": 200,
+      "content_length_bytes": null,
+      "content_length_mb": null,
+      "last_modified": "Sat, 12 Dec 2026 09:10:05 GMT",
+      "etag": "\"7adc04b891595bea7ec8a0e5bb0844aa\""
+    },
+    "recalls_post_2010": {
+      "url": "https://static.nhtsa.gov/odi/ffdd/rcl/FLAT_RCL_POST_2010.zip",
+      "status": 200,
+      "content_length_bytes": null,
+      "content_length_mb": null,
+      "last_modified": "Sat, 12 Dec 2026 08:04:14 GMT",
+      "etag": "\"4f82ae01f0a0288cc8c672c01b76b437\""
+    },
+    "complaints_2025_2026": {
+      "url": "https://static.nhtsa.gov/odi/ffdd/cmpl/COMPLAINTS_RECEIVED_2025-2026.zip",
+      "status": 200,
+      "content_length_bytes": null,
+      "content_length_mb": null,
+      "last_modified": "Sat, 12 Dec 2026 09:27:13 GMT",
+      "etag": "\"91746c48f10ef42612963fb7ea4c9447\""
+    },
+    "complaints_full_archive": {
+      "url": "https://static.nhtsa.gov/odi/ffdd/cmpl/FLAT_CMPL.zip",
+      "status": 200,
+      "content_length_bytes": null,
+      "content_length_mb": null,
+      "last_modified": "Sat, 12 Dec 2026 10:16:15 GMT",
+      "etag": "\"b06eab982cc3a1312a6aa44c929cf6bf\""
+    },
+    "tsbs_full_archive": {
+      "url": "https://static.nhtsa.gov/odi/ffdd/tsbs/FLAT_TSBS.zip",
+      "status": 404,
+      "error": "HTTP Error 404: Not Found"
+    }
+  },
+  "downloads": {
+    "investigations": {
+      "file": "data/public_sources/nhtsa/raw/FLAT_INV.zip",
+      "bytes": 4305273,
+      "mb": 4.11,
+      "sha256": "3d321c18c77c38d87bb6d72dd608f18a41fb4a2befcf240b8f79d536b3ecce0b",
+      "cached": true
+    },
+    "recalls_post_2010": {
+      "file": "data/public_sources/nhtsa/raw/FLAT_RCL_POST_2010.zip",
+      "bytes": 15122978,
+      "mb": 14.42,
+      "sha256": "e164b05679a8b2765d3259c43e2daaa8a051f129accf9b0e8931d5cd95c337da",
+      "cached": true
+    },
+    "complaints_2025_2026": {
+      "file": "data/public_sources/nhtsa/raw/COMPLAINTS_RECEIVED_2025-2026.zip",
+      "bytes": 46514813,
+      "mb": 44.36,
+      "sha256": "b66104b730f93f9ba758fb6f4606234503cc08f51196d873b26ad4e051fb8a09",
+      "cached": true
+    }
+  },
+  "profiles": {
+    "investigations": {
+      "zip_member": "FLAT_INV.txt",
+      "total_rows": 154518,
+      "expected_column_count": 11,
+      "column_count_mismatches": 0,
+      "id_column": "NHTSA_ACTION_NUMBER",
+      "unique_ids": 5363,
+      "duplicate_ids": 149155,
+      "fields": {
+        "NHTSA_ACTION_NUMBER": {
+          "present": 154518,
+          "missing_or_9999": 0,
+          "missing_pct": 0.0
+        },
+        "MAKE": {
+          "present": 153160,
+          "missing_or_9999": 1358,
+          "missing_pct": 0.88
+        },
+        "MODEL": {
+          "present": 153160,
+          "missing_or_9999": 1358,
+          "missing_pct": 0.88
+        },
+        "YEAR": {
+          "present": 146185,
+          "missing_or_9999": 8333,
+          "missing_pct": 5.39
+        },
+        "COMPNAME": {
+          "present": 153155,
+          "missing_or_9999": 1363,
+          "missing_pct": 0.88
+        },
+        "MFR_NAME": {
+          "present": 153160,
+          "missing_or_9999": 1358,
+          "missing_pct": 0.88
+        },
+        "ODATE": {
+          "present": 154361,
+          "missing_or_9999": 157,
+          "missing_pct": 0.1
+        },
+        "CDATE": {
+          "present": 78956,
+          "missing_or_9999": 75562,
+          "missing_pct": 48.9
+        },
+        "CAMPNO": {
+          "present": 125765,
+          "missing_or_9999": 28753,
+          "missing_pct": 18.61
+        },
+        "SUBJECT": {
+          "present": 154518,
+          "missing_or_9999": 0,
+          "missing_pct": 0.0
+        },
+        "SUMMARY": {
+          "present": 153962,
+          "missing_or_9999": 556,
+          "missing_pct": 0.36
+        }
+      },
+      "samples": [
+        {
+          "NHTSA_ACTION_NUMBER": "AQ08001",
+          "MAKE": "PACE AMERICAN",
+          "MODEL": "TRAILER",
+          "YEAR": "2003",
+          "COMPNAME": "WHEELS",
+          "MFR_NAME": "PACE AMERICAN, INC.",
+          "ODATE": "20080618",
+          "CDATE": "20081029",
+          "SUBJECT": "PACE AMERICAN 573 RETRACTION",
+          "SUMMARY": "BY LETTER DATED NOVEMBER 8, 2007, PACE AMERICAN NOTIFIED NHTSA THAT A DEFECT WHICH RELATED TO MOTOR VEHICLE SAFETY EXISTED IN 180 TO 315 SUBJECT VEHICLES MANUFACTURED WITH DEFECTIVE ALUMINUM WHEELS SUPPLIED BY TREDIT TIRE & WHEEL CO. (TREDI..."
+        },
+        {
+          "NHTSA_ACTION_NUMBER": "AQ08001",
+          "MAKE": "PACE AMERICAN",
+          "MODEL": "TRAILER",
+          "YEAR": "2004",
+          "COMPNAME": "WHEELS",
+          "MFR_NAME": "PACE AMERICAN, INC.",
+          "ODATE": "20080618",
+          "CDATE": "20081029",
+          "SUBJECT": "PACE AMERICAN 573 RETRACTION",
+          "SUMMARY": "BY LETTER DATED NOVEMBER 8, 2007, PACE AMERICAN NOTIFIED NHTSA THAT A DEFECT WHICH RELATED TO MOTOR VEHICLE SAFETY EXISTED IN 180 TO 315 SUBJECT VEHICLES MANUFACTURED WITH DEFECTIVE ALUMINUM WHEELS SUPPLIED BY TREDIT TIRE & WHEEL CO. (TREDI..."
+        },
+        {
+          "NHTSA_ACTION_NUMBER": "AQ08001",
+          "MAKE": "PACE AMERICAN",
+          "MODEL": "TRAILER",
+          "YEAR": "2005",
+          "COMPNAME": "WHEELS",
+          "MFR_NAME": "PACE AMERICAN, INC.",
+          "ODATE": "20080618",
+          "CDATE": "20081029",
+          "SUBJECT": "PACE AMERICAN 573 RETRACTION",
+          "SUMMARY": "BY LETTER DATED NOVEMBER 8, 2007, PACE AMERICAN NOTIFIED NHTSA THAT A DEFECT WHICH RELATED TO MOTOR VEHICLE SAFETY EXISTED IN 180 TO 315 SUBJECT VEHICLES MANUFACTURED WITH DEFECTIVE ALUMINUM WHEELS SUPPLIED BY TREDIT TIRE & WHEEL CO. (TREDI..."
+        }
+      ]
+    },
+    "recalls_post_2010": {
+      "zip_member": "FLAT_RCL_POST_2010.txt",
+      "total_rows": 249117,
+      "expected_column_count": 29,
+      "column_count_mismatches": 1,
+      "id_column": "RECORD_ID",
+      "unique_ids": 249117,
+      "duplicate_ids": 0,
+      "fields": {
+        "RECORD_ID": {
+          "present": 249117,
+          "missing_or_9999": 0,
+          "missing_pct": 0.0
+        },
+        "CAMPNO": {
+          "present": 249117,
+          "missing_or_9999": 0,
+          "missing_pct": 0.0
+        },
+        "MAKETXT": {
+          "present": 249117,
+          "missing_or_9999": 0,
+          "missing_pct": 0.0
+        },
+        "MODELTXT": {
+          "present": 249117,
+          "missing_or_9999": 0,
+          "missing_pct": 0.0
+        },
+        "YEARTXT": {
+          "present": 224435,
+          "missing_or_9999": 24682,
+          "missing_pct": 9.91
+        },
+        "MFGCAMPNO": {
+          "present": 183895,
+          "missing_or_9999": 65222,
+          "missing_pct": 26.18
+        },
+        "COMPNAME": {
+          "present": 249117,
+          "missing_or_9999": 0,
+          "missing_pct": 0.0
+        },
+        "MFGNAME": {
+          "present": 249117,
+          "missing_or_9999": 0,
+          "missing_pct": 0.0
+        },
+        "BGMAN": {
+          "present": 84544,
+          "missing_or_9999": 164573,
+          "missing_pct": 66.06
+        },
+        "ENDMAN": {
+          "present": 84427,
+          "missing_or_9999": 164690,
+          "missing_pct": 66.11
+        },
+        "RCLTYPECD": {
+          "present": 249117,
+          "missing_or_9999": 0,
+          "missing_pct": 0.0
+        },
+        "POTAFF": {
+          "present": 249117,
+          "missing_or_9999": 0,
+          "missing_pct": 0.0
+        },
+        "ODATE": {
+          "present": 244265,
+          "missing_or_9999": 4852,
+          "missing_pct": 1.95
+        },
+        "INFLUENCED_BY": {
+          "present": 249116,
+          "missing_or_9999": 1,
+          "missing_pct": 0.0
+        },
+        "MFGTXT": {
+          "present": 249117,
+          "missing_or_9999": 0,
+          "missing_pct": 0.0
+        },
+        "RCDATE": {
+          "present": 249117,
+          "missing_or_9999": 0,
+          "missing_pct": 0.0
+        },
+        "DATEA": {
+          "present": 249117,
+          "missing_or_9999": 0,
+          "missing_pct": 0.0
+        },
+        "RPNO": {
+          "present": 1610,
+          "missing_or_9999": 247507,
+          "missing_pct": 99.35
+        },
+        "FMVSS": {
+          "present": 68839,
+          "missing_or_9999": 180278,
+          "missing_pct": 72.37
+        },
+        "DESC_DEFECT": {
+          "present": 249117,
+          "missing_or_9999": 0,
+          "missing_pct": 0.0
+        },
+        "CONEQUENCE_DEFECT": {
+          "present": 249117,
+          "missing_or_9999": 0,
+          "missing_pct": 0.0
+        },
+        "CORRECTIVE_ACTION": {
+          "present": 249117,
+          "missing_or_9999": 0,
+          "missing_pct": 0.0
+        },
+        "NOTES": {
+          "present": 213995,
+          "missing_or_9999": 35122,
+          "missing_pct": 14.1
+        },
+        "RCL_CMPT_ID": {
+          "present": 249117,
+          "missing_or_9999": 0,
+          "missing_pct": 0.0
+        },
+        "MFR_COMP_NAME": {
+          "present": 178366,
+          "missing_or_9999": 70751,
+          "missing_pct": 28.4
+        },
+        "MFR_COMP_DESC": {
+          "present": 174809,
+          "missing_or_9999": 74308,
+          "missing_pct": 29.83
+        },
+        "MFR_COMP_PTNO": {
+          "present": 174364,
+          "missing_or_9999": 74753,
+          "missing_pct": 30.01
+        },
+        "DO_NOT_DRIVE": {
+          "present": 249117,
+          "missing_or_9999": 0,
+          "missing_pct": 0.0
+        },
+        "PARK_OUTSIDE": {
+          "present": 249117,
+          "missing_or_9999": 0,
+          "missing_pct": 0.0
+        }
+      },
+      "samples": [
+        {
+          "RECORD_ID": "81716",
+          "CAMPNO": "10V610000",
+          "MAKETXT": "ALTEC",
+          "MODELTXT": "AM",
+          "YEARTXT": "1996",
+          "MFGCAMPNO": "MAB 540",
+          "COMPNAME": "EQUIPMENT",
+          "MFGNAME": "ALTEC INDUSTRIES INC.",
+          "BGMAN": "20040901",
+          "ENDMAN": "19970330",
+          "RCLTYPECD": "V",
+          "POTAFF": "161",
+          "ODATE": "20101215",
+          "INFLUENCED_BY": "MFR",
+          "MFGTXT": "Altec Industries, Inc.",
+          "RCDATE": "20101206",
+          "DATEA": "20101208",
+          "DESC_DEFECT": "ALTEC IS RECALLING CERTAIN MODEL YEAR 1994-1997 SERVICE VEHICLES BUILT FROM SEPTEMBER 1994 THROUGH MARCH 1997, AND EQUIPPED WITH AERIAL DEVICES WITH BOOM LIFT CYLINDER PART NUMBER 350-40094.   THE HYDRAULIC CYLINDER AS MANUFACTURED COULD FA...",
+          "CONEQUENCE_DEFECT": "FAILURE OF THE LOWER BOOM LIFT CYLINDER CAN CAUSE DEATH OR SERIOUS INJURY.",
+          "CORRECTIVE_ACTION": "ALTEC WILL REPLACE THE HYDRAULIC CYLINDERS FREE OF CHARGE.  THE SAFETY RECALL BEGAN ON DECEMBER 15, 2010.  OWNERS MAY CONTACT ALTEC AT 1-877-462-5832.",
+          "NOTES": "ALTEC SAFETY RECALL NO. MAB 540.OWNERS MAY ALSO CONTACT THE NATIONAL HIGHWAY TRAFFIC SAFETY ADMINISTRATION'S VEHICLE SAFETY HOTLINE AT 1-888-327-4236 (TTY 1-800-424-9153), OR GO TO <A HREF=HTTP://WWW.SAFERCAR.GOV>HTTP://WWW.SAFERCAR.GOV</A>...",
+          "RCL_CMPT_ID": "000038537001019772000000329",
+          "DO_NOT_DRIVE": "No",
+          "PARK_OUTSIDE": "No"
+        },
+        {
+          "RECORD_ID": "81717",
+          "CAMPNO": "10V484000",
+          "MAKETXT": "CARRIAGE",
+          "MODELTXT": "CAMEO",
+          "YEARTXT": "2007",
+          "COMPNAME": "EQUIPMENT",
+          "MFGNAME": "CARRIAGE, INC",
+          "RCLTYPECD": "V",
+          "POTAFF": "394",
+          "ODATE": "20110128",
+          "INFLUENCED_BY": "ODI",
+          "MFGTXT": "Carriage, Inc.",
+          "RCDATE": "20101014",
+          "DATEA": "20101014",
+          "DESC_DEFECT": "CARRIAGE IS RECALLING CERTAIN RECREATIONAL VEHICLES EQUIPPED WITH DIMPLEX ELECTRAFLAME, SYMPHONY, OR OPTIFLAME BRANDED ELECTRIC FIREPLACES, STOVES, AND FIREPLACE INSERTS.  THE PLUG IN REMOTE CONTROL RECEIVER FOR THE FIREPLACE CAN OVERHEAT.",
+          "CONEQUENCE_DEFECT": "AN OVERHEATED RECEIVER COULD CAUSE A FIRE. ",
+          "CORRECTIVE_ACTION": "CARRIAGE IS WORKING WITH DIMPLEX AND DIMPLEX WILL PROVIDE OWNERS A FREE REPLACEMENT PLUG-IN REMOTE CONTROL KIT.  THE RECALL BEGAN ON JANUARY 28, 2011.  OWNERS MAY CONTACT DIMPLEX NORTH AMERICA CUSTOMER SERVICE AT 1-888-346-7539.",
+          "NOTES": "OWNERS MAY ALSO CONTACT THE NATIONAL HIGHWAY TRAFFIC SAFETY ADMINISTRATION'S VEHICLE SAFETY HOTLINE AT 1-888-327-4236 (TTY 1-800-424-9153), OR GO TO <A HREF=HTTP://WWW.SAFERCAR.GOV>HTTP://WWW.SAFERCAR.GOV</A> .",
+          "RCL_CMPT_ID": "000037779000768769000000329",
+          "DO_NOT_DRIVE": "No",
+          "PARK_OUTSIDE": "No"
+        },
+        {
+          "RECORD_ID": "81718",
+          "CAMPNO": "10V484000",
+          "MAKETXT": "CARRIAGE",
+          "MODELTXT": "CAMEO",
+          "YEARTXT": "2003",
+          "COMPNAME": "EQUIPMENT",
+          "MFGNAME": "CARRIAGE, INC",
+          "RCLTYPECD": "V",
+          "POTAFF": "394",
+          "ODATE": "20110128",
+          "INFLUENCED_BY": "ODI",
+          "MFGTXT": "Carriage, Inc.",
+          "RCDATE": "20101014",
+          "DATEA": "20101014",
+          "DESC_DEFECT": "CARRIAGE IS RECALLING CERTAIN RECREATIONAL VEHICLES EQUIPPED WITH DIMPLEX ELECTRAFLAME, SYMPHONY, OR OPTIFLAME BRANDED ELECTRIC FIREPLACES, STOVES, AND FIREPLACE INSERTS.  THE PLUG IN REMOTE CONTROL RECEIVER FOR THE FIREPLACE CAN OVERHEAT.",
+          "CONEQUENCE_DEFECT": "AN OVERHEATED RECEIVER COULD CAUSE A FIRE. ",
+          "CORRECTIVE_ACTION": "CARRIAGE IS WORKING WITH DIMPLEX AND DIMPLEX WILL PROVIDE OWNERS A FREE REPLACEMENT PLUG-IN REMOTE CONTROL KIT.  THE RECALL BEGAN ON JANUARY 28, 2011.  OWNERS MAY CONTACT DIMPLEX NORTH AMERICA CUSTOMER SERVICE AT 1-888-346-7539.",
+          "NOTES": "OWNERS MAY ALSO CONTACT THE NATIONAL HIGHWAY TRAFFIC SAFETY ADMINISTRATION'S VEHICLE SAFETY HOTLINE AT 1-888-327-4236 (TTY 1-800-424-9153), OR GO TO <A HREF=HTTP://WWW.SAFERCAR.GOV>HTTP://WWW.SAFERCAR.GOV</A> .",
+          "RCL_CMPT_ID": "000037779000201426000000329",
+          "DO_NOT_DRIVE": "No",
+          "PARK_OUTSIDE": "No"
+        }
+      ]
+    },
+    "complaints_2025_2026": {
+      "zip_member": "COMPLAINTS_RECEIVED_2025-2026.txt",
+      "total_rows": 224041,
+      "expected_column_count": 51,
+      "column_count_mismatches": 0,
+      "id_column": "CMPLID",
+      "unique_ids": 224041,
+      "duplicate_ids": 0,
+      "fields": {
+        "CMPLID": {
+          "present": 224041,
+          "missing_or_9999": 0,
+          "missing_pct": 0.0
+        },
+        "ODINO": {
+          "present": 224041,
+          "missing_or_9999": 0,
+          "missing_pct": 0.0
+        },
+        "MFR_NAME": {
+          "present": 224041,
+          "missing_or_9999": 0,
+          "missing_pct": 0.0
+        },
+        "MAKETXT": {
+          "present": 224041,
+          "missing_or_9999": 0,
+          "missing_pct": 0.0
+        },
+        "MODELTXT": {
+          "present": 224041,
+          "missing_or_9999": 0,
+          "missing_pct": 0.0
+        },
+        "YEARTXT": {
+          "present": 220531,
+          "missing_or_9999": 3510,
+          "missing_pct": 1.57
+        },
+        "CRASH": {
+          "present": 224041,
+          "missing_or_9999": 0,
+          "missing_pct": 0.0
+        },
+        "FAILDATE": {
+          "present": 224041,
+          "missing_or_9999": 0,
+          "missing_pct": 0.0
+        },
+        "FIRE": {
+          "present": 224041,
+          "missing_or_9999": 0,
+          "missing_pct": 0.0
+        },
+        "INJURED": {
+          "present": 224041,
+          "missing_or_9999": 0,
+          "missing_pct": 0.0
+        },
+        "DEATHS": {
+          "present": 224041,
+          "missing_or_9999": 0,
+          "missing_pct": 0.0
+        },
+        "COMPDESC": {
+          "present": 224041,
+          "missing_or_9999": 0,
+          "missing_pct": 0.0
+        },
+        "CITY": {
+          "present": 224038,
+          "missing_or_9999": 3,
+          "missing_pct": 0.0
+        },
+        "STATE": {
+          "present": 224041,
+          "missing_or_9999": 0,
+          "missing_pct": 0.0
+        },
+        "VIN": {
+          "present": 219635,
+          "missing_or_9999": 4406,
+          "missing_pct": 1.97
+        },
+        "DATEA": {
+          "present": 224041,
+          "missing_or_9999": 0,
+          "missing_pct": 0.0
+        },
+        "LDATE": {
+          "present": 224041,
+          "missing_or_9999": 0,
+          "missing_pct": 0.0
+        },
+        "MILES": {
+          "present": 32747,
+          "missing_or_9999": 191294,
+          "missing_pct": 85.38
+        },
+        "OCCURENCES": {
+          "present": 0,
+          "missing_or_9999": 224041,
+          "missing_pct": 100.0
+        },
+        "CDESCR": {
+          "present": 224041,
+          "missing_or_9999": 0,
+          "missing_pct": 0.0
+        },
+        "CMPL_TYPE": {
+          "present": 224041,
+          "missing_or_9999": 0,
+          "missing_pct": 0.0
+        },
+        "POLICE_RPT_YN": {
+          "present": 224041,
+          "missing_or_9999": 0,
+          "missing_pct": 0.0
+        },
+        "PURCH_DT": {
+          "present": 505,
+          "missing_or_9999": 223536,
+          "missing_pct": 99.77
+        },
+        "ORIG_OWNER_YN": {
+          "present": 220820,
+          "missing_or_9999": 3221,
+          "missing_pct": 1.44
+        },
+        "ANTI_BRAKES_YN": {
+          "present": 220820,
+          "missing_or_9999": 3221,
+          "missing_pct": 1.44
+        },
+        "CRUISE_CONT_YN": {
+          "present": 220820,
+          "missing_or_9999": 3221,
+          "missing_pct": 1.44
+        },
+        "NUM_CYLS": {
+          "present": 0,
+          "missing_or_9999": 224041,
+          "missing_pct": 100.0
+        },
+        "DRIVE_TRAIN": {
+          "present": 0,
+          "missing_or_9999": 224041,
+          "missing_pct": 100.0
+        },
+        "FUEL_SYS": {
+          "present": 0,
+          "missing_or_9999": 224041,
+          "missing_pct": 100.0
+        },
+        "FUEL_TYPE": {
+          "present": 6,
+          "missing_or_9999": 224035,
+          "missing_pct": 100.0
+        },
+        "TRANS_TYPE": {
+          "present": 0,
+          "missing_or_9999": 224041,
+          "missing_pct": 100.0
+        },
+        "VEH_SPEED": {
+          "present": 100125,
+          "missing_or_9999": 123916,
+          "missing_pct": 55.31
+        },
+        "DOT": {
+          "present": 1056,
+          "missing_or_9999": 222985,
+          "missing_pct": 99.53
+        },
+        "TIRE_SIZE": {
+          "present": 0,
+          "missing_or_9999": 224041,
+          "missing_pct": 100.0
+        },
+        "LOC_OF_TIRE": {
+          "present": 1117,
+          "missing_or_9999": 222924,
+          "missing_pct": 99.5
+        },
+        "TIRE_FAIL_TYPE": {
+          "present": 153,
+          "missing_or_9999": 223888,
+          "missing_pct": 99.93
+        },
+        "ORIG_EQUIP_YN": {
+          "present": 865,
+          "missing_or_9999": 223176,
+          "missing_pct": 99.61
+        },
+        "MANUF_DT": {
+          "present": 599,
+          "missing_or_9999": 223442,
+          "missing_pct": 99.73
+        },
+        "SEAT_TYPE": {
+          "present": 678,
+          "missing_or_9999": 223363,
+          "missing_pct": 99.7
+        },
+        "RESTRAINT_TYPE": {
+          "present": 603,
+          "missing_or_9999": 223438,
+          "missing_pct": 99.73
+        },
+        "DEALER_NAME": {
+          "present": 21274,
+          "missing_or_9999": 202767,
+          "missing_pct": 90.5
+        },
+        "DEALER_TEL": {
+          "present": 9877,
+          "missing_or_9999": 214164,
+          "missing_pct": 95.59
+        },
+        "DEALER_CITY": {
+          "present": 18879,
+          "missing_or_9999": 205162,
+          "missing_pct": 91.57
+        },
+        "DEALER_STATE": {
+          "present": 18747,
+          "missing_or_9999": 205294,
+          "missing_pct": 91.63
+        },
+        "DEALER_ZIP": {
+          "present": 17185,
+          "missing_or_9999": 206856,
+          "missing_pct": 92.33
+        },
+        "PROD_TYPE": {
+          "present": 224041,
+          "missing_or_9999": 0,
+          "missing_pct": 0.0
+        },
+        "REPAIRED_YN": {
+          "present": 1507,
+          "missing_or_9999": 222534,
+          "missing_pct": 99.33
+        },
+        "MEDICAL_ATTN": {
+          "present": 224041,
+          "missing_or_9999": 0,
+          "missing_pct": 0.0
+        },
+        "VEHICLES_TOWED_YN": {
+          "present": 220820,
+          "missing_or_9999": 3221,
+          "missing_pct": 1.44
+        },
+        "STATE_OF_INCIDENT": {
+          "present": 80055,
+          "missing_or_9999": 143986,
+          "missing_pct": 64.27
+        },
+        "VEHICLE_OPERATOR": {
+          "present": 61,
+          "missing_or_9999": 223980,
+          "missing_pct": 99.97
+        }
+      },
+      "samples": [
+        {
+          "CMPLID": "2052306",
+          "ODINO": "11633472",
+          "MFR_NAME": "Ford Motor Company",
+          "MAKETXT": "FORD",
+          "MODELTXT": "EXPLORER",
+          "YEARTXT": "2016",
+          "CRASH": "N",
+          "FAILDATE": "20240701",
+          "FIRE": "N",
+          "INJURED": "0",
+          "DEATHS": "0",
+          "COMPDESC": "STRUCTURE:BODY",
+          "CITY": "Mesquite",
+          "STATE": "NV",
+          "DATEA": "20250101",
+          "LDATE": "20250101",
+          "CDESCR": "A-pillar trim flew off while driving. Obviously could've caused harm to other drivers. Ford has not notified me of when my vehicle will be repaired. Dealership offered to repair at cost to me.",
+          "CMPL_TYPE": "IVOQ",
+          "POLICE_RPT_YN": "N",
+          "ORIG_OWNER_YN": "N",
+          "ANTI_BRAKES_YN": "N",
+          "CRUISE_CONT_YN": "N",
+          "VEH_SPEED": "75",
+          "PROD_TYPE": "V",
+          "MEDICAL_ATTN": "N",
+          "VEHICLES_TOWED_YN": "N"
+        },
+        {
+          "CMPLID": "2052307",
+          "ODINO": "11633473",
+          "MFR_NAME": "Chrysler (FCA US, LLC)",
+          "MAKETXT": "JEEP",
+          "MODELTXT": "GLADIATOR",
+          "YEARTXT": "2022",
+          "CRASH": "N",
+          "FAILDATE": "20241231",
+          "FIRE": "N",
+          "INJURED": "0",
+          "DEATHS": "0",
+          "COMPDESC": "STEERING",
+          "CITY": "Lincoln",
+          "STATE": "NE",
+          "DATEA": "20250101",
+          "LDATE": "20250101",
+          "CDESCR": "Occasionally, while driving on normal roads, my steering wheel locks up completely when I am changing lanes or accelerating. This issue typically resolves only when I reduce my speed to around 20-30 mph.  Details: - The problem occurs inter...",
+          "CMPL_TYPE": "IVOQ",
+          "POLICE_RPT_YN": "N",
+          "ORIG_OWNER_YN": "N",
+          "ANTI_BRAKES_YN": "N",
+          "CRUISE_CONT_YN": "N",
+          "VEH_SPEED": "45",
+          "PROD_TYPE": "V",
+          "MEDICAL_ATTN": "N",
+          "VEHICLES_TOWED_YN": "N"
+        },
+        {
+          "CMPLID": "2052308",
+          "ODINO": "11633474",
+          "MFR_NAME": "Toyota Motor Corporation",
+          "MAKETXT": "TOYOTA",
+          "MODELTXT": "TUNDRA",
+          "YEARTXT": "2024",
+          "CRASH": "N",
+          "FAILDATE": "20241101",
+          "FIRE": "N",
+          "INJURED": "0",
+          "DEATHS": "0",
+          "COMPDESC": "SERVICE BRAKES",
+          "CITY": "Pomona",
+          "STATE": "CA",
+          "DATEA": "20250101",
+          "LDATE": "20250101",
+          "CDESCR": "Brakes squeaked since date pic purchased. We brought it up to the dealer\u2019s attention at Longo Toyota in El Monte,CA during a service. They mentioned they know about it as serval tundra owners have complained about it but Toyota has no recal...",
+          "CMPL_TYPE": "IVOQ",
+          "POLICE_RPT_YN": "N",
+          "ORIG_OWNER_YN": "N",
+          "ANTI_BRAKES_YN": "N",
+          "CRUISE_CONT_YN": "N",
+          "VEH_SPEED": "5",
+          "PROD_TYPE": "V",
+          "MEDICAL_ATTN": "N",
+          "VEHICLES_TOWED_YN": "N"
+        }
+      ]
+    }
+  },
+  "cross_links": {
+    "unique_inv_campno": 2826,
+    "unique_rcl_post_2010_campno": 15477,
+    "inv_to_rcl_post_2010_campno_overlap": 886,
+    "unique_rcl_component_part_numbers": 10018
+  }
+}

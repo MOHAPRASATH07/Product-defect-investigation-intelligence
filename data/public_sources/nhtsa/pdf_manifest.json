@@ -1,0 +1,181 @@
+{
+  "retrieved_at_utc": "2026-12-12T12:15:09.171099+00:00",
+  "pdfs": [
+    {
+      "campno": "23V236000",
+      "manufacturer": "Kia America, Inc.",
+      "doc_role": "part_573_report",
+      "nhtsa_summary": "Defect Notice 573 Report",
+      "filename": "data/public_sources/nhtsa/pdfs/23V236000_RCLRPT-23V236-7712.PDF",
+      "source_url": "https://static.nhtsa.gov/odi/rcl/2023/RCLRPT-23V236-7712.PDF",
+      "retrieved_at_utc": "2026-12-12T12:15:02.292071+00:00",
+      "bytes": 214010,
+      "sha256": "4563fde390fcbbba5260644b815154fd3a8153b2de67a69064138752d04cfab2"
+    },
+    {
+      "campno": "23V236000",
+      "manufacturer": "Kia America, Inc.",
+      "doc_role": "chronology_or_remedy",
+      "nhtsa_summary": "2022-2023MY Carnival Power Sliding Door Chronology",
+      "filename": "data/public_sources/nhtsa/pdfs/23V236000_RMISC-23V236-8289.pdf",
+      "source_url": "https://static.nhtsa.gov/odi/rcl/2023/RMISC-23V236-8289.pdf",
+      "retrieved_at_utc": "2026-12-12T12:15:02.294072+00:00",
+      "bytes": 93216,
+      "sha256": "ed864a49fdecb7fec1841acab924bc3124b3b630a629aedd2a2a60414ea515ec"
+    },
+    {
+      "campno": "23V210000",
+      "manufacturer": "Hyundai Motor America",
+      "doc_role": "part_573_report",
+      "nhtsa_summary": "Defect Notice 573 Report",
+      "filename": "data/public_sources/nhtsa/pdfs/23V210000_RCLRPT-23V210-6195.PDF",
+      "source_url": "https://static.nhtsa.gov/odi/rcl/2023/RCLRPT-23V210-6195.PDF",
+      "retrieved_at_utc": "2026-12-12T12:15:02.940377+00:00",
+      "bytes": 213891,
+      "sha256": "71d4ae3085653a8d34cc053d35f09f635402d709c1277a1353f9b8597b07db24"
+    },
+    {
+      "campno": "23V210000",
+      "manufacturer": "Hyundai Motor America",
+      "doc_role": "chronology_or_remedy",
+      "nhtsa_summary": "Attachment A Chronology",
+      "filename": "data/public_sources/nhtsa/pdfs/23V210000_RMISC-23V210-4903.pdf",
+      "source_url": "https://static.nhtsa.gov/odi/rcl/2023/RMISC-23V210-4903.pdf",
+      "retrieved_at_utc": "2026-12-12T12:15:02.941617+00:00",
+      "bytes": 112039,
+      "sha256": "77238ab758e047cf7b802f55f2ea9fae209a6913491135d4472e0693b3e80043"
+    },
+    {
+      "campno": "23V162000",
+      "manufacturer": "Ford Motor Company",
+      "doc_role": "part_573_report",
+      "nhtsa_summary": "Defect Notice 573 Report",
+      "filename": "data/public_sources/nhtsa/pdfs/23V162000_RCLRPT-23V162-3924.PDF",
+      "source_url": "https://static.nhtsa.gov/odi/rcl/2023/RCLRPT-23V162-3924.PDF",
+      "retrieved_at_utc": "2026-12-12T12:15:03.622474+00:00",
+      "bytes": 216044,
+      "sha256": "5206719d4c40889a1e0fb3285f3e4fa47a6a9febef6fbfac918d4a9bc4fae031"
+    },
+    {
+      "campno": "23V162000",
+      "manufacturer": "Ford Motor Company",
+      "doc_role": "chronology_or_remedy",
+      "nhtsa_summary": "Miscellaneous Document - Chronology of Defect / Noncompliance Determination",
+      "filename": "data/public_sources/nhtsa/pdfs/23V162000_RMISC-23V162-7266.pdf",
+      "source_url": "https://static.nhtsa.gov/odi/rcl/2023/RMISC-23V162-7266.pdf",
+      "retrieved_at_utc": "2026-12-12T12:15:03.624148+00:00",
+      "bytes": 113963,
+      "sha256": "74360b039d61d5d3530d8af01738bb74e3809725e3857f8cb2d1bd53ecda1e5f"
+    },
+    {
+      "campno": "22V867000",
+      "manufacturer": "Honda (American Honda Motor Co.)",
+      "doc_role": "part_573_report",
+      "nhtsa_summary": "Defect Notice 573 Report",
+      "filename": "data/public_sources/nhtsa/pdfs/22V867000_RCLRPT-22V867-9604.PDF",
+      "source_url": "https://static.nhtsa.gov/odi/rcl/2022/RCLRPT-22V867-9604.PDF",
+      "retrieved_at_utc": "2026-12-12T12:15:04.214909+00:00",
+      "bytes": 214446,
+      "sha256": "7cce3073e4de3ca462e51e123a7755234a28203e8d47eb27a2f3cb59b6f7abbd"
+    },
+    {
+      "campno": "22V867000",
+      "manufacturer": "Honda (American Honda Motor Co.)",
+      "doc_role": "chronology_or_remedy",
+      "nhtsa_summary": "Remedy Instructions and TSB",
+      "filename": "data/public_sources/nhtsa/pdfs/22V867000_RCRIT-22V867-5567.PDF",
+      "source_url": "https://static.nhtsa.gov/odi/rcl/2022/RCRIT-22V867-5567.PDF",
+      "retrieved_at_utc": "2026-12-12T12:15:04.217981+00:00",
+      "bytes": 805342,
+      "sha256": "78dad15573d913603eb0a7f3660e98cf456adcee4cd4e4c614cd1c159bd6f907"
+    },
+    {
+      "campno": "22V796000",
+      "manufacturer": "Daimler Vans USA, LLC",
+      "doc_role": "part_573_report",
+      "nhtsa_summary": "Defect Notice 573 Report",
+      "filename": "data/public_sources/nhtsa/pdfs/22V796000_RCLRPT-22V796-1480.PDF",
+      "source_url": "https://static.nhtsa.gov/odi/rcl/2022/RCLRPT-22V796-1480.PDF",
+      "retrieved_at_utc": "2026-12-12T12:15:04.851012+00:00",
+      "bytes": 217046,
+      "sha256": "34d789a9dba93bd2fbbc33fb732f0dbda3b714b2b111e5b953d27c78c3e7c21f"
+    },
+    {
+      "campno": "22V796000",
+      "manufacturer": "Daimler Vans USA, LLC",
+      "doc_role": "chronology_or_remedy",
+      "nhtsa_summary": "Chronology Report",
+      "filename": "data/public_sources/nhtsa/pdfs/22V796000_RMISC-22V796-1578.pdf",
+      "source_url": "https://static.nhtsa.gov/odi/rcl/2022/RMISC-22V796-1578.pdf",
+      "retrieved_at_utc": "2026-12-12T12:15:04.851012+00:00",
+      "bytes": 198335,
+      "sha256": "09e7592eee52b2e50251ff93ee77452b01163fe74d73e8f7ef89b8613ee151f2"
+    },
+    {
+      "campno": "22V709000",
+      "manufacturer": "General Motors, LLC",
+      "doc_role": "part_573_report",
+      "nhtsa_summary": "Defect Notice 573 Report",
+      "filename": "data/public_sources/nhtsa/pdfs/22V709000_RCLRPT-22V709-6245.PDF",
+      "source_url": "https://static.nhtsa.gov/odi/rcl/2022/RCLRPT-22V709-6245.PDF",
+      "retrieved_at_utc": "2026-12-12T12:15:05.485520+00:00",
+      "bytes": 244065,
+      "sha256": "63470c0607964c8777dc11511bca66e59f399a0c943abcb08136800eab9fa0fb"
+    },
+    {
+      "campno": "22V709000",
+      "manufacturer": "General Motors, LLC",
+      "doc_role": "chronology_or_remedy",
+      "nhtsa_summary": "Remedy Instructions and TSB",
+      "filename": "data/public_sources/nhtsa/pdfs/22V709000_RCRIT-22V709-1109.pdf",
+      "source_url": "https://static.nhtsa.gov/odi/rcl/2022/RCRIT-22V709-1109.pdf",
+      "retrieved_at_utc": "2026-12-12T12:15:05.488523+00:00",
+      "bytes": 376500,
+      "sha256": "aef245515843fe8abeb85f4f7e4cecfcc2c4b39c08b1601ef50469bb73cb97c7"
+    },
+    {
+      "campno": "24V031000",
+      "manufacturer": "Ford Motor Company",
+      "doc_role": "part_573_report",
+      "nhtsa_summary": "Defect Notice 573 Report",
+      "filename": "data/public_sources/nhtsa/pdfs/24V031000_RCLRPT-24V031-8781.PDF",
+      "source_url": "https://static.nhtsa.gov/odi/rcl/2024/RCLRPT-24V031-8781.PDF",
+      "retrieved_at_utc": "2026-12-12T12:15:06.035976+00:00",
+      "bytes": 214166,
+      "sha256": "69f21356abb0e56cb7d07e606a593ee525e464ba0f67848eab2308cd960e00f1"
+    },
+    {
+      "campno": "24V031000",
+      "manufacturer": "Ford Motor Company",
+      "doc_role": "chronology_or_remedy",
+      "nhtsa_summary": "Chronology",
+      "filename": "data/public_sources/nhtsa/pdfs/24V031000_RMISC-24V031-1359.pdf",
+      "source_url": "https://static.nhtsa.gov/odi/rcl/2024/RMISC-24V031-1359.pdf",
+      "retrieved_at_utc": "2026-12-12T12:15:06.036975+00:00",
+      "bytes": 16709,
+      "sha256": "e1c22e5c17cc0496f88b00fa5195aa29c7e2736a9ee1516942ff4aada6355c13"
+    },
+    {
+      "campno": "21V537000",
+      "manufacturer": "Ford Motor Company",
+      "doc_role": "part_573_report",
+      "nhtsa_summary": "Defect Notice 573 Report",
+      "filename": "data/public_sources/nhtsa/pdfs/21V537000_RCLRPT-21V537-1447.PDF",
+      "source_url": "https://static.nhtsa.gov/odi/rcl/2021/RCLRPT-21V537-1447.PDF",
+      "retrieved_at_utc": "2026-12-12T12:15:06.581882+00:00",
+      "bytes": 215254,
+      "sha256": "d422f6451f7ffc4fd16b7f87a7e9d7bb28b02dc7e3e9bbe16d2a140627101864"
+    },
+    {
+      "campno": "21V537000",
+      "manufacturer": "Ford Motor Company",
+      "doc_role": "chronology_or_remedy",
+      "nhtsa_summary": "Miscellaneous Document - Chronology of Defect / Noncompliance Determination",
+      "filename": "data/public_sources/nhtsa/pdfs/21V537000_RMISC-21V537-6608.pdf",
+      "source_url": "https://static.nhtsa.gov/odi/rcl/2021/RMISC-21V537-6608.pdf",
+      "retrieved_at_utc": "2026-12-12T12:15:06.582882+00:00",
+      "bytes": 86827,
+      "sha256": "631fb20181f191f9aa7c3022013fd6679d07e1df2ebcf7e11fefb7a8408fbb5b"
+    }
+  ]
+}

@@ -1,0 +1,401 @@
+{
+  "overlap_cardinality": {
+    "total_overlapping_campnos": 886,
+    "campnos_linked_to_multiple_investigations": 15,
+    "investigations_linked_to_multiple_campnos": 268,
+    "sample_overlaps": [
+      {
+        "CAMPNO": "23V236000",
+        "linked_action_count": 1,
+        "recall_row_count": 6,
+        "investigation": {
+          "line_no": 142781,
+          "NHTSA_ACTION_NUMBER": "PE22004",
+          "MFR_NAME": "Kia America, Inc.",
+          "MAKE": "KIA",
+          "MODEL": "CARNIVAL",
+          "COMPNAME": "STRUCTURE:BODY:DOOR",
+          "ODATE": "20220410",
+          "CDATE": "20230613",
+          "SUBJECT": "Power Sliding Door Auto Reverse Failure",
+          "SUMMARY": "On April 10, 2022, the Office of Defects Investigation (ODI) opened this Preliminary Evaluation (PE) after receiving 5 consumer complaints alleging the Power Sliding Doors (PSD) auto-reverse function failed to work properly in the model year (MY) 2022 Kia Carnival minivan vehicles.At that time, ODI was aware of 3 complaints alleging injuries to con"
+        },
+        "recall": {
+          "line_no": 171689,
+          "RECORD_ID": "253406",
+          "CAMPNO": "23V236000",
+          "MFGNAME": "Kia America, Inc.",
+          "MAKETXT": "KIA",
+          "MODELTXT": "CARNIVAL",
+          "COMPNAME": "STRUCTURE:BODY:DOOR",
+          "MFR_COMP_PTNO": "83870-R0004",
+          "RCDATE": "20230331",
+          "INFLUENCED_BY": "ODI",
+          "DESC_DEFECT": "Kia America, Inc. (Kia) is recalling all 2022 and certain 2023 Carnival vehicles.  The auto-reverse feature for the power sliding doors (PSD) may not activate in all situations.",
+          "CORRECTIVE_ACTION": "Dealers will update the power sliding door control module software, free of charge.  Owner notification letters were mailed April 28, 2023.  Owners may contact Kia customer service at 1-800-333-4542.  Kia's number for this recall is SC266."
+        }
+      },
+      {
+        "CAMPNO": "23V210000",
+        "linked_action_count": 1,
+        "recall_row_count": 12,
+        "investigation": {
+          "line_no": 153139,
+          "NHTSA_ACTION_NUMBER": "RQ22003",
+          "MFR_NAME": "Hyundai Motor America",
+          "MAKE": "GENESIS",
+          "MODEL": "GV70",
+          "COMPNAME": "SEAT BELTS:FRONT",
+          "ODATE": "20220808",
+          "CDATE": "20230526",
+          "SUBJECT": "Seat Belt Pretensioners May Rupture",
+          "SUMMARY": "On August 8, 2022, the Office of Defects Investigation (ODI) opened this Recall Query (RQ) based on 3 incidents alleging front seat belt pretensioners that may rupture during deployment, on model year (MY) 2020-2022 of various Hyundai and Kia Models, resulting in 3 injuries (note: one incident occurred outside the U.S. and its territories).Between "
+        },
+        "recall": {
+          "line_no": 171613,
+          "RECORD_ID": "253330",
+          "CAMPNO": "23V210000",
+          "MFGNAME": "Hyundai Motor America",
+          "MAKETXT": "GENESIS",
+          "MODELTXT": "G90",
+          "COMPNAME": "SEAT BELTS:REAR/OTHER",
+          "MFR_COMP_PTNO": "89880-T4500",
+          "RCDATE": "20230328",
+          "INFLUENCED_BY": "ODI",
+          "DESC_DEFECT": "Hyundai Motor America (Hyundai) is recalling certain 2023 Genesis G90 vehicles.  In the event of a crash, the front driver-side, passenger-side, and rear seat belt pretensioners may explode upon deployment.",
+          "CORRECTIVE_ACTION": "Dealers will secure the seat belt pretensioners with a cap, free of charge.  Owner notification letters were mailed May 17, 2023.  Owners may contact Hyundai customer service at 1-855-371-9460.  Hyundai's number for this recall is 013G."
+        }
+      },
+      {
+        "CAMPNO": "23V162000",
+        "linked_action_count": 1,
+        "recall_row_count": 24,
+        "investigation": {
+          "line_no": 153216,
+          "NHTSA_ACTION_NUMBER": "RQ22004",
+          "MFR_NAME": "Ford Motor Company",
+          "MAKE": "FORD",
+          "MODEL": "FUSION",
+          "COMPNAME": "SERVICE BRAKES, HYDRAULIC:FOUNDATION COMPONENTS:HOSES, LINES/PIPING, AND FITTINGS",
+          "ODATE": "20220808",
+          "CDATE": "20230324",
+          "SUBJECT": "Front Brake Jounce Hose Failures",
+          "SUMMARY": "On August 8, 2022, the Office of Defects Investigation (ODI) opened this investigation based on 50 Vehicle Owner Questionnaires (VOQs) alleging front brake jounce hose ruptures on model year (MY) 2013-2018 Ford Fusion and Lincoln MKZ vehicles. A ruptured front brake hose results in a brake fluid leak. As a result, the driver may experience an incre"
+        },
+        "recall": {
+          "line_no": 165575,
+          "RECORD_ID": "247292",
+          "CAMPNO": "23V162000",
+          "MFGNAME": "Ford Motor Company",
+          "MAKETXT": "FORD",
+          "MODELTXT": "FUSION",
+          "COMPNAME": "SERVICE BRAKES, HYDRAULIC:FOUNDATION COMPONENTS:HOSES, LINES/PIPING, AND FITTINGS",
+          "MFR_COMP_PTNO": "DG9C-2078-A",
+          "RCDATE": "20230310",
+          "INFLUENCED_BY": "ODI",
+          "DESC_DEFECT": "Ford Motor Company (Ford) is recalling certain 2013-2018 Fusion and Lincoln MKZ vehicles.  The front brake hoses may rupture and leak brake fluid.",
+          "CORRECTIVE_ACTION": "Dealers will replace the front brake hoses, free of charge.  Owner notification letters were mailed June 27, 2023.  Owners may contact Ford customer service at 1-866-436-7332.  Ford's number for this recall is 23S12."
+        }
+      },
+      {
+        "CAMPNO": "22V867000",
+        "linked_action_count": 1,
+        "recall_row_count": 3,
+        "investigation": {
+          "line_no": 142526,
+          "NHTSA_ACTION_NUMBER": "PE22001",
+          "MFR_NAME": "Honda (American Honda Motor Co.)",
+          "MAKE": "HONDA",
+          "MODEL": "RIDGELINE",
+          "COMPNAME": "BACK OVER PREVENTION",
+          "ODATE": "20220207",
+          "CDATE": "20221219",
+          "SUBJECT": "Rear-View Camera Failure",
+          "SUMMARY": "On February 7, 2022, the Office of Defects Investigation (ODI) opened Preliminary Evaluation (PE22-001) to assess alleged failures of the rear-view camera (RVC) in 2017-2018 Model Year Honda Ridgeline vehicles. At this time, ODI has received a total of 107 complaints with allegations of the RVC image failing to display when the vehicle was in rever"
+        },
+        "recall": {
+          "line_no": 126529,
+          "RECORD_ID": "208244",
+          "CAMPNO": "22V867000",
+          "MFGNAME": "Honda (American Honda Motor Co.)",
+          "MAKETXT": "HONDA",
+          "MODELTXT": "RIDGELINE",
+          "COMPNAME": "BACK OVER PREVENTION: SENSING SYSTEM: CAMERA",
+          "MFR_COMP_PTNO": "32109-T6Z-A000",
+          "RCDATE": "20221123",
+          "INFLUENCED_BY": "ODI",
+          "DESC_DEFECT": "Honda (American Honda Motor Co.) is recalling certain 2017-2019 Ridgeline vehicles.  Opening and closing the tailgate may break the rearview camera wiring harness, causing the rearview camera to fail.",
+          "CORRECTIVE_ACTION": "Dealers will replace the rearview camera wiring harness, free of charge.  Owner notification letters were mailed August 31, 2023.  Owners may contact Honda's customer service at 1-888-234-2138.  Honda's number for this recall is 6RW."
+        }
+      },
+      {
+        "CAMPNO": "22V796000",
+        "linked_action_count": 1,
+        "recall_row_count": 128,
+        "investigation": {
+          "line_no": 142463,
+          "NHTSA_ACTION_NUMBER": "PE21019",
+          "MFR_NAME": "Daimler Vans USA, LLC",
+          "MAKE": "MERCEDES-BENZ",
+          "MODEL": "SPRINTER (VS30)",
+          "COMPNAME": "POWER TRAIN:AUTOMATIC TRANSMISSION",
+          "ODATE": "20210802",
+          "CDATE": "20220527",
+          "SUBJECT": "Vehicle Rolls Away While in Park",
+          "SUMMARY": "The Office of Defects Investigation (ODI) of the National Highway Traffic Safety Administration (NHTSA) opened this PE after receiving 11 Vehicle Owner Questionnaires (VOQs) alleging that Model Year (MY) 2019 Mercedes-Benz (MB) Sprinter vans, configured for use as Amazon delivery vehicles or ambulances, roll away shortly after being shifted to park"
+        },
+        "recall": {
+          "line_no": 140154,
+          "RECORD_ID": "221869",
+          "CAMPNO": "22V796000",
+          "MFGNAME": "Daimler Vans USA, LLC",
+          "MAKETXT": "MERCEDES-BENZ",
+          "MODELTXT": "SPRINTER 2500",
+          "COMPNAME": "POWER TRAIN:AUTOMATIC TRANSMISSION:INTERNAL:PARK PAWL",
+          "MFR_COMP_PTNO": "Error in software parameters specified by MBAG to supplier",
+          "RCDATE": "20221021",
+          "INFLUENCED_BY": "ODI",
+          "DESC_DEFECT": "Daimler Vans USA, LLC (DVUSA) is recalling certain 2019-2022 Mercedes-Benz Sprinter and Freightliner Sprinter vehicles equipped with a manual parking brake and 7-speed automatic transmission.  The guide bushing on the parking pawl may fatigue, which can cause the parking pawl not to engage and result in vehicle rollaway.",
+          "CORRECTIVE_ACTION": "Dealers will update the software of the electronic stability, transmission control, direct select module, and electronic ignition switch control units, free of charge.  Owner notification letters were mailed February 10, 2023.  Owners may contact DVUSA customer service at 1-877-762-8267.  DVUSA's nu"
+        }
+      },
+      {
+        "CAMPNO": "22V709000",
+        "linked_action_count": 1,
+        "recall_row_count": 6,
+        "investigation": {
+          "line_no": 142803,
+          "NHTSA_ACTION_NUMBER": "PE22006",
+          "MFR_NAME": "General Motors, LLC",
+          "MAKE": "CADILLAC",
+          "MODEL": "XT5",
+          "COMPNAME": "BACK OVER PREVENTION: SENSING SYSTEM: CAMERA",
+          "ODATE": "20220722",
+          "CDATE": "20221121",
+          "SUBJECT": "Rear-View Camera Failure",
+          "SUMMARY": "On July 22, 2022, the Office of Defects Investigation (ODI) opened a Preliminary Evaluation (PE22-006) to assess alleged failures of the rear-view camera (RVC) in Model Year (MY) 2020-2021 Cadillac XT5, XT6, and GMC Acadia vehicles. The complaints report that the screen for the RVC is black, sometimes with a red triangle and a circle with a line th"
+        },
+        "recall": {
+          "line_no": 129537,
+          "RECORD_ID": "211252",
+          "CAMPNO": "22V709000",
+          "MFGNAME": "General Motors, LLC",
+          "MAKETXT": "CADILLAC",
+          "MODELTXT": "XT5",
+          "COMPNAME": "BACK OVER PREVENTION: SENSING SYSTEM: CAMERA",
+          "MFR_COMP_PTNO": "84966435, 84704472, 84704495",
+          "RCDATE": "20220922",
+          "INFLUENCED_BY": "ODI",
+          "DESC_DEFECT": "General Motors, LLC (GM) is recalling certain 2020-2021 Cadillac XT5, XT6, and GMC Acadia vehicles equipped with the optional Surround Vision feature.  The rearview camera coaxial cable connectors may have been crimped improperly, causing the rearview camera to fail or function intermittently.",
+          "CORRECTIVE_ACTION": "Dealers will replace the coaxial cables, free of charge.  Owner notification letters were mailed January 18, 2023.  Owners may contact Cadillac customer service at 1-800-458-8006 or GMC customer service at 1-800-462-8782.  GM's number for this recall is N222378380."
+        }
+      }
+    ]
+  },
+  "recall_expansion_examples": [
+    {
+      "source": "FLAT_RCL_POST_2010.txt",
+      "line_no": "2845",
+      "CAMPNO": "10E057000",
+      "MFGNAME": "ARVINMERITOR, INC",
+      "referenced_prior_campno": "12E-015",
+      "excerpt": "1-248-435-1725.  THIS CAMPAIGN HAS BEEN SUPERSEDED BY SAFETY RECALL CAMPAIGN 12E-015. ARVINMERITOR'S RECALL CAMPAIGN NUMBER IS C11AA.OWNERS MAY ALSO CONTACT THE NAT"
+    },
+    {
+      "source": "FLAT_RCL_POST_2010.txt",
+      "line_no": "4409",
+      "CAMPNO": "10E058000",
+      "MFGNAME": "ARVINMERITOR, INC",
+      "referenced_prior_campno": "11E-016",
+      "excerpt": "T 1-866-668-7221.  THIS RECALL HAS BEEN SUPERSEDED BY SAFETY RECALL CAMPAIGN 11E-016. ARVINMERITOR'S RECALL CAMPAIGN NUMBER IS C11AA.OWNERS MAY ALSO CONTACT THE NAT"
+    },
+    {
+      "source": "FLAT_RCL_POST_2010.txt",
+      "line_no": "5122",
+      "CAMPNO": "10E049000",
+      "MFGNAME": "NORCOLD INC.",
+      "referenced_prior_campno": "02E-045",
+      "excerpt": "THEIR VEHICLE MANUFACTURER. THIS RECALL SUPERSEDES RECALL CAMPAIGNS 02E-045, 08E-030, 09E-026, AND 09E-027.OWNERS MAY ALSO CONTACT THE NATIONAL HIGHWAY TRA"
+    },
+    {
+      "source": "FLAT_RCL_POST_2010.txt",
+      "line_no": "5700",
+      "CAMPNO": "11V359000",
+      "MFGNAME": "DAIMLER TRUCKS NORTH AMERICA",
+      "referenced_prior_campno": "10V-340",
+      "excerpt": "0712.  THIS RECALL IS ASSOCIATED WITH A PREVIOUS RECALL, CAMPAIGN NUMBER 10V-340. DAIMLER TRUCKS' RECALL CAMPAIGN NUMBER IS 10C-5.OWNERS MAY ALSO CONTACT THE NA"
+    },
+    {
+      "source": "FLAT_RCL_POST_2010.txt",
+      "line_no": "6661",
+      "CAMPNO": "11V577000",
+      "MFGNAME": "KEYSTONE RV COMPANY",
+      "referenced_prior_campno": "10V-594",
+      "excerpt": "CH, FREE OF CHARGE.  THE REMEDY FOR THE PREVIOUS RECALL (10V-594) WAS TO INSPECT AND TIGHTEN THE SWITCH CONNECTIONS.  THE SAFETY RECALL BEGAN ON"
+    },
+    {
+      "source": "FLAT_RCL_POST_2010.txt",
+      "line_no": "7101",
+      "CAMPNO": "11E015000",
+      "MFGNAME": "MERITOR, INC",
+      "referenced_prior_campno": "10E-057",
+      "excerpt": "OF CHARGE.  THIS RECALL CAMPAIGN IS AN EXPANSION OF A PREVIOUS CAMPAIGN, 10E-057.  OWNERS MAY CONTACT THEIR VEHICLE MANUFACTURER OR MERITOR AT 1-248-435-1725. M"
+    },
+    {
+      "source": "FLAT_RCL_POST_2010.txt",
+      "line_no": "7325",
+      "CAMPNO": "11V146000",
+      "MFGNAME": "DAIMLER TRUCKS NORTH AMERICA",
+      "referenced_prior_campno": "10V-341",
+      "excerpt": "712.  THIS RECALL IS ASSCOCIATED WITH A PREVIOUS RECALL, CAMPAIGN NUMBER 10V-341.   DAIMLER TRUCKS' RECALL CAMPAIGN NUMBER IS 10C-5.OWNERS MAY ALSO CONTACT THE"
+    },
+    {
+      "source": "FLAT_RCL_POST_2010.txt",
+      "line_no": "7511",
+      "CAMPNO": "11E016000",
+      "MFGNAME": "MERITOR, INC",
+      "referenced_prior_campno": "10E-058",
+      "excerpt": "XLES FREE OF CHARGE.  THIS RECALL IS AN EXPANSION OF A PREVIOUS RECALL, 10E-058.  OWNERS MAY CONTACT THEIR VEHICLE MANUFACTURER OR MERITOR AT 1-248-435-1725. M"
+    }
+  ],
+  "manufacturer_vs_supplier_mentions": {
+    "from_investigations": [
+      {
+        "source": "FLAT_INV.txt",
+        "line_no": "1",
+        "NHTSA_ACTION_NUMBER": "AQ08001",
+        "MFR_NAME": "PACE AMERICAN, INC.",
+        "extracted_supplier_phrase": "TREDIT TIRE & WHEEL CO. (TREDIT) WHICH COULD BREAK APART, DEF",
+        "excerpt": "BY LETTER DATED NOVEMBER 8, 2007, PACE AMERICAN NOTIFIED NHTSA THAT A DEFECT WHICH RELATED TO MOTOR VEHICLE SAFETY EXISTED IN 180 TO 315 SUBJECT VEHICLES MANUFACTURED WITH DEFECTIVE ALUMINUM WHEELS SUPPLIED BY TREDIT TIRE & WHEEL CO. (TREDIT) WHICH COULD BREAK APART, DEFLATING TH"
+      },
+      {
+        "source": "FLAT_INV.txt",
+        "line_no": "2",
+        "NHTSA_ACTION_NUMBER": "AQ08001",
+        "MFR_NAME": "PACE AMERICAN, INC.",
+        "extracted_supplier_phrase": "TREDIT TIRE & WHEEL CO. (TREDIT) WHICH COULD BREAK APART, DEF",
+        "excerpt": "BY LETTER DATED NOVEMBER 8, 2007, PACE AMERICAN NOTIFIED NHTSA THAT A DEFECT WHICH RELATED TO MOTOR VEHICLE SAFETY EXISTED IN 180 TO 315 SUBJECT VEHICLES MANUFACTURED WITH DEFECTIVE ALUMINUM WHEELS SUPPLIED BY TREDIT TIRE & WHEEL CO. (TREDIT) WHICH COULD BREAK APART, DEFLATING TH"
+      },
+      {
+        "source": "FLAT_INV.txt",
+        "line_no": "3",
+        "NHTSA_ACTION_NUMBER": "AQ08001",
+        "MFR_NAME": "PACE AMERICAN, INC.",
+        "extracted_supplier_phrase": "TREDIT TIRE & WHEEL CO. (TREDIT) WHICH COULD BREAK APART, DEF",
+        "excerpt": "BY LETTER DATED NOVEMBER 8, 2007, PACE AMERICAN NOTIFIED NHTSA THAT A DEFECT WHICH RELATED TO MOTOR VEHICLE SAFETY EXISTED IN 180 TO 315 SUBJECT VEHICLES MANUFACTURED WITH DEFECTIVE ALUMINUM WHEELS SUPPLIED BY TREDIT TIRE & WHEEL CO. (TREDIT) WHICH COULD BREAK APART, DEFLATING TH"
+      },
+      {
+        "source": "FLAT_INV.txt",
+        "line_no": "4",
+        "NHTSA_ACTION_NUMBER": "AQ08001",
+        "MFR_NAME": "PACE AMERICAN, INC.",
+        "extracted_supplier_phrase": "TREDIT TIRE & WHEEL CO. (TREDIT) WHICH COULD BREAK APART, DEF",
+        "excerpt": "BY LETTER DATED NOVEMBER 8, 2007, PACE AMERICAN NOTIFIED NHTSA THAT A DEFECT WHICH RELATED TO MOTOR VEHICLE SAFETY EXISTED IN 180 TO 315 SUBJECT VEHICLES MANUFACTURED WITH DEFECTIVE ALUMINUM WHEELS SUPPLIED BY TREDIT TIRE & WHEEL CO. (TREDIT) WHICH COULD BREAK APART, DEFLATING TH"
+      },
+      {
+        "source": "FLAT_INV.txt",
+        "line_no": "1746",
+        "NHTSA_ACTION_NUMBER": "AQ18003",
+        "MFR_NAME": "Diono",
+        "extracted_supplier_phrase": "Diono (NHTSA Recall No. 17C-003). On July 19, 2018, NHTSA ope",
+        "excerpt": "On September 14, 2017, Diono LLC (Diono) submitted a Part 573 Recall Report to the National Highway Traffic Safety Administration (NHTSA) describing various noncompliances with Federal Motor Vehicle Safety Standard (FMVSS) No. 213 in 519,052 child restraints manufactured by Diono"
+      }
+    ],
+    "from_recalls": [
+      {
+        "source": "FLAT_RCL_POST_2010.txt",
+        "line_no": "343",
+        "CAMPNO": "10V090000",
+        "MFGNAME": "NEW FLYER INDUSTRIES LTD",
+        "MFR_COMP_PTNO": "",
+        "extracted_supplier_phrase": "AMERICAN SEATING.  THESE BELTS ARE THE SUBJECT OF DEFECT REPO",
+        "excerpt": "NEW FLYER IS RECALLING CERTAIN MODEL YEAR 2009 GE40LFR TRANSIT BUSES EQUIPPED WITH REMOTE RELEASE BELTS SUPPLIED BY AMERICAN SEATING.  THESE BELTS ARE THE SUBJECT OF DEFECT REPORT 09E-065.  THEY MAY NOT PROPERLY LOCK UP AND AS RESULT MAY NOT PROPERLY RESTRAIN THE MOBILITY DEVICE "
+      },
+      {
+        "source": "FLAT_RCL_POST_2010.txt",
+        "line_no": "914",
+        "CAMPNO": "10V163000",
+        "MFGNAME": "BOMBARDIER RECREATIONAL PRODUCTS INC.",
+        "MFR_COMP_PTNO": "",
+        "extracted_supplier_phrase": "KARAVAN AND EQUIPPED WITH BRP BRAKES.  THE BRAKING SYSTEM MAY",
+        "excerpt": "BOMBARDIER RECREATIONAL PRODUCTS, INC. (BRP) IS RECALLING MODEL YEAR 2007-2009 TRAILERS MANUFACTURED BY KARAVAN AND EQUIPPED WITH BRP BRAKES.  THE BRAKING SYSTEM MAY NOT HAVE BEEN PROPERLY BLED PRIOR TO DELIVERY TO THE DEALER NETWORK."
+      },
+      {
+        "source": "FLAT_RCL_POST_2010.txt",
+        "line_no": "920",
+        "CAMPNO": "10V163000",
+        "MFGNAME": "BOMBARDIER RECREATIONAL PRODUCTS INC.",
+        "MFR_COMP_PTNO": "",
+        "extracted_supplier_phrase": "KARAVAN AND EQUIPPED WITH BRP BRAKES.  THE BRAKING SYSTEM MAY",
+        "excerpt": "BOMBARDIER RECREATIONAL PRODUCTS, INC. (BRP) IS RECALLING MODEL YEAR 2007-2009 TRAILERS MANUFACTURED BY KARAVAN AND EQUIPPED WITH BRP BRAKES.  THE BRAKING SYSTEM MAY NOT HAVE BEEN PROPERLY BLED PRIOR TO DELIVERY TO THE DEALER NETWORK."
+      },
+      {
+        "source": "FLAT_RCL_POST_2010.txt",
+        "line_no": "1022",
+        "CAMPNO": "10V163000",
+        "MFGNAME": "BOMBARDIER RECREATIONAL PRODUCTS INC.",
+        "MFR_COMP_PTNO": "",
+        "extracted_supplier_phrase": "KARAVAN AND EQUIPPED WITH BRP BRAKES.  THE BRAKING SYSTEM MAY",
+        "excerpt": "BOMBARDIER RECREATIONAL PRODUCTS, INC. (BRP) IS RECALLING MODEL YEAR 2007-2009 TRAILERS MANUFACTURED BY KARAVAN AND EQUIPPED WITH BRP BRAKES.  THE BRAKING SYSTEM MAY NOT HAVE BEEN PROPERLY BLED PRIOR TO DELIVERY TO THE DEALER NETWORK."
+      },
+      {
+        "source": "FLAT_RCL_POST_2010.txt",
+        "line_no": "1160",
+        "CAMPNO": "10V163000",
+        "MFGNAME": "BOMBARDIER RECREATIONAL PRODUCTS INC.",
+        "MFR_COMP_PTNO": "",
+        "extracted_supplier_phrase": "KARAVAN AND EQUIPPED WITH BRP BRAKES.  THE BRAKING SYSTEM MAY",
+        "excerpt": "BOMBARDIER RECREATIONAL PRODUCTS, INC. (BRP) IS RECALLING MODEL YEAR 2007-2009 TRAILERS MANUFACTURED BY KARAVAN AND EQUIPPED WITH BRP BRAKES.  THE BRAKING SYSTEM MAY NOT HAVE BEEN PROPERLY BLED PRIOR TO DELIVERY TO THE DEALER NETWORK."
+      }
+    ]
+  },
+  "dirty_data_anomalies": {
+    "rcl_column_mismatch_rows": [
+      {
+        "line_no": 147416,
+        "actual_columns": 36,
+        "expected_columns": 29,
+        "RECORD_ID": "229132",
+        "CAMPNO": "22V176000"
+      }
+    ],
+    "rcl_inverted_bgman_gt_endman_count": 234,
+    "rcl_inverted_date_samples": [
+      {
+        "line_no": 1,
+        "RECORD_ID": "81716",
+        "CAMPNO": "10V610000",
+        "BGMAN": "20040901",
+        "ENDMAN": "19970330"
+      },
+      {
+        "line_no": 765,
+        "RECORD_ID": "82480",
+        "CAMPNO": "10V610000",
+        "BGMAN": "20040901",
+        "ENDMAN": "19970330"
+      },
+      {
+        "line_no": 766,
+        "RECORD_ID": "82481",
+        "CAMPNO": "10V610000",
+        "BGMAN": "20040901",
+        "ENDMAN": "19970330"
+      },
+      {
+        "line_no": 767,
+        "RECORD_ID": "82482",
+        "CAMPNO": "10V610000",
+        "BGMAN": "20040901",
+        "ENDMAN": "19970330"
+      },
+      {
+        "line_no": 768,
+        "RECORD_ID": "82483",
+        "CAMPNO": "10V610000",
+        "BGMAN": "20040901",
+        "ENDMAN": "19970330"
+      }
+    ]
+  }
+}

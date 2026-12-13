@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Node / Frontend
+node_modules/
+dist/
+build/
+.vite/
+*.tsbuildinfo
+
+# Environment & local secrets
+.env
+.env.local
+.env.*.local
+
+# Downloaded bulk datasets & private uploaded storage
+data/public_sources/*/raw/*.zip
+data/public_sources/*/raw/*.txt
+data/public_sources/*/pdfs/*.pdf
+data/public_sources/*/pdfs/*.PDF
+storage/
+*.log
