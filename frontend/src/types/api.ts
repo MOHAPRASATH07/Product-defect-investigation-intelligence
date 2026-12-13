@@ -206,6 +206,22 @@ export interface ImportBatchSummary {
   file_count: number;
 }
 
+export interface MappingSnapshotColumn {
+  source_column: string;
+  action: "map" | "ignore";
+  canonical_field: string | null;
+  ignore_reason: string | null;
+  confirmed_by_human: boolean;
+}
+
+export interface MappingSnapshot {
+  preserve_unmapped_in_raw_payload: boolean;
+  source_domain: string;
+  confirmed_by: string;
+  confirmed_at: string;
+  columns: MappingSnapshotColumn[];
+}
+
 export interface ImportBatchDetail {
   id: string;
   organization_id: string;
@@ -214,6 +230,10 @@ export interface ImportBatchDetail {
   created_by: string | null;
   approved_by: string | null;
   approved_at: string | null;
+  mapping_template_id: string | null;
+  mapping_confirmed_by: string | null;
+  mapping_confirmed_at: string | null;
+  mapping_snapshot: MappingSnapshot | null;
   created_at: string;
   files: ImportFileSummary[];
   jobs: ProcessingJobSummary[];
@@ -222,4 +242,73 @@ export interface ImportBatchDetail {
 export interface UploadResponse {
   batch: ImportBatchDetail;
   uploaded_file: ImportFileSummary;
+}
+
+export interface CanonicalFieldDef {
+  name: string;
+  label: string;
+  group: string;
+  expected_type: string;
+  description: string;
+}
+
+export interface MappingSuggestionItem {
+  source_column: string;
+  inferred_type: string;
+  sample_values: string[];
+  suggested_field: string | null;
+  confidence: "high" | "medium" | "low" | "unmatched";
+  reason: string;
+  is_ambiguous: boolean;
+  requires_confirmation: boolean;
+  suggested_action: "map" | "ignore";
+}
+
+export interface FileMappingSuggestions {
+  import_file_id: string;
+  document_id: string;
+  original_filename: string;
+  row_count: number | null;
+  encoding_detected: string | null;
+  suggestions: MappingSuggestionItem[];
+}
+
+export interface MappingSuggestionsResponse {
+  batch_id: string;
+  source_domain: string;
+  applied_template_id: string | null;
+  applied_template_name: string | null;
+  applied_template_version: number | null;
+  tabular_files: FileMappingSuggestions[];
+  non_tabular_files_count: number;
+}
+
+export interface ColumnMappingDecision {
+  source_column: string;
+  action: "map" | "ignore";
+  canonical_field?: string | null;
+  ignore_reason?: string | null;
+  confirmed_by_human: boolean;
+}
+
+export interface ConfirmBatchMappingRequest {
+  preserve_unmapped_in_raw_payload: boolean;
+  save_as_template_name?: string | null;
+  columns: ColumnMappingDecision[];
+}
+
+export interface MappingTemplateResponse {
+  id: string;
+  organization_id: string;
+  name: string;
+  version: number;
+  source_domain: string;
+  mapping_json: MappingSnapshot;
+  created_by: string | null;
+  created_at: string;
+}
+
+export interface ConfirmMappingResponse {
+  batch: ImportBatchDetail;
+  template: MappingTemplateResponse | null;
 }

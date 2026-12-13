@@ -9,6 +9,7 @@ import {
 } from "../../services/api";
 import type { ImportBatchDetail, ImportBatchSummary, Role } from "../../types/api";
 import { FileInspectionPanel } from "./FileInspectionPanel";
+import { SchemaMappingPanel } from "./SchemaMappingPanel";
 
 interface UploadPageProps {
   token: string;
@@ -395,6 +396,21 @@ export function UploadPage({ token, organizationId, currentUserRole }: UploadPag
           token={token}
           organizationId={organizationId}
           file={inspectedFile}
+        />
+      )}
+
+      {selectedBatch && (
+        <SchemaMappingPanel
+          token={token}
+          organizationId={organizationId}
+          currentUserRole={currentUserRole}
+          batch={selectedBatch}
+          onMappingConfirmed={(updated) => {
+            setSelectedBatch(updated);
+            setBatches((prev) =>
+              prev.map((b) => (b.id === updated.id ? { ...b, status: updated.status } : b))
+            );
+          }}
         />
       )}
     </div>

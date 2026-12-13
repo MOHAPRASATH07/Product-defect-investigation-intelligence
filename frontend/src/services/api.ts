@@ -1,10 +1,15 @@
 import type {
   AuditEventResponse,
   AuthTokenResponse,
+  CanonicalFieldDef,
+  ConfirmBatchMappingRequest,
+  ConfirmMappingResponse,
   DocumentPagesResponse,
   HealthStatus,
   ImportBatchDetail,
   ImportBatchSummary,
+  MappingSuggestionsResponse,
+  MappingTemplateResponse,
   MemberResponse,
   MeResponse,
   OrganizationResponse,
@@ -285,6 +290,53 @@ export function getDocumentPages(
   return request<DocumentPagesResponse>(`/documents/${documentId}/pages`, {
     token,
     organizationId,
+  });
+}
+
+export function listCanonicalFields(
+  token: string,
+  organizationId: string
+): Promise<CanonicalFieldDef[]> {
+  return request<CanonicalFieldDef[]>("/mapping/canonical-fields", {
+    token,
+    organizationId,
+  });
+}
+
+export function listMappingTemplates(
+  token: string,
+  organizationId: string
+): Promise<MappingTemplateResponse[]> {
+  return request<MappingTemplateResponse[]>("/mapping-templates", {
+    token,
+    organizationId,
+  });
+}
+
+export function getMappingSuggestions(
+  token: string,
+  organizationId: string,
+  batchId: string,
+  templateId?: string
+): Promise<MappingSuggestionsResponse> {
+  const qs = templateId ? `?template_id=${encodeURIComponent(templateId)}` : "";
+  return request<MappingSuggestionsResponse>(
+    `/import-batches/${batchId}/mapping-suggestions${qs}`,
+    { token, organizationId }
+  );
+}
+
+export function confirmBatchMapping(
+  token: string,
+  organizationId: string,
+  batchId: string,
+  payload: ConfirmBatchMappingRequest
+): Promise<ConfirmMappingResponse> {
+  return request<ConfirmMappingResponse>(`/import-batches/${batchId}/mapping`, {
+    method: "POST",
+    token,
+    organizationId,
+    body: JSON.stringify(payload),
   });
 }
 
