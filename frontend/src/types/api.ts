@@ -222,6 +222,31 @@ export interface MappingSnapshot {
   columns: MappingSnapshotColumn[];
 }
 
+export interface ValidationSummary {
+  total_rows: number;
+  valid_rows: number;
+  warning_rows: number;
+  warning_only_rows: number;
+  error_rows: number;
+  duplicate_candidates: number;
+  issues_by_type: Record<string, number>;
+  validated_at: string;
+}
+
+export interface ApprovalSummary {
+  total_rows: number;
+  records_accepted: number;
+  records_excluded: number;
+  duplicate_policy: string;
+  warnings_acknowledged: boolean;
+  error_rows_excluded: boolean;
+  manufacturers_created: number;
+  components_created: number;
+  parts_created: number;
+  recall_campaigns_linked: number;
+  approved_at: string;
+}
+
 export interface ImportBatchDetail {
   id: string;
   organization_id: string;
@@ -234,6 +259,8 @@ export interface ImportBatchDetail {
   mapping_confirmed_by: string | null;
   mapping_confirmed_at: string | null;
   mapping_snapshot: MappingSnapshot | null;
+  validation_summary: ValidationSummary | null;
+  approval_summary: ApprovalSummary | null;
   created_at: string;
   files: ImportFileSummary[];
   jobs: ProcessingJobSummary[];
@@ -311,4 +338,47 @@ export interface MappingTemplateResponse {
 export interface ConfirmMappingResponse {
   batch: ImportBatchDetail;
   template: MappingTemplateResponse | null;
+}
+
+export interface ValidationIssueResponse {
+  id: string;
+  organization_id: string;
+  batch_id: string;
+  import_file_id: string;
+  source_row: number;
+  source_record_key: string | null;
+  field_name: string;
+  issue_type: string;
+  severity: string;
+  raw_value: string | null;
+  parsed_value: string | null;
+  evidence_excerpt: string | null;
+  classification: string;
+  confidence: string;
+  human_reviewed: boolean;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  message: string;
+  created_at: string;
+}
+
+export interface ValidationIssuesPageResponse {
+  batch_id: string;
+  summary: ValidationSummary | null;
+  total: number;
+  limit: number;
+  offset: number;
+  issues: ValidationIssueResponse[];
+}
+
+export interface ApproveImportBatchRequest {
+  acknowledge_warnings: boolean;
+  exclude_error_rows: boolean;
+  duplicate_policy?: "upsert_by_key" | "skip_duplicates";
+  notes?: string | null;
+}
+
+export interface ApproveImportBatchResponse {
+  batch: ImportBatchDetail;
+  already_approved: boolean;
 }

@@ -82,6 +82,8 @@ def _build_batch_detail(db: Session, batch: ImportBatch) -> ImportBatchDetail:
         mapping_confirmed_by=batch.mapping_confirmed_by,
         mapping_confirmed_at=batch.mapping_confirmed_at,
         mapping_snapshot=batch.mapping_snapshot,
+        validation_summary=batch.validation_summary,
+        approval_summary=batch.approval_summary,
         created_at=batch.created_at,
         files=files,
         jobs=jobs,

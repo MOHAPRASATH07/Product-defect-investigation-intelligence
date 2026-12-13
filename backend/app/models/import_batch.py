@@ -58,6 +58,8 @@ class ImportBatch(Base):
         nullable=True,
     )
     mapping_snapshot: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    validation_summary: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    approval_summary: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,

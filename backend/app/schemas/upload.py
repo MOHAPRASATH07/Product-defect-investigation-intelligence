@@ -87,6 +87,8 @@ class ImportBatchDetail(BaseModel):
     mapping_confirmed_by: UUID | None = None
     mapping_confirmed_at: datetime | None = None
     mapping_snapshot: dict[str, Any] | None = None
+    validation_summary: dict[str, Any] | None = None
+    approval_summary: dict[str, Any] | None = None
     created_at: datetime
     files: list[ImportFileSummary]
     jobs: list[ProcessingJobSummary]

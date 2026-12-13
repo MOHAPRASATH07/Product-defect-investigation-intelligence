@@ -1,4 +1,6 @@
 import type {
+  ApproveImportBatchRequest,
+  ApproveImportBatchResponse,
   AuditEventResponse,
   AuthTokenResponse,
   CanonicalFieldDef,
@@ -15,6 +17,8 @@ import type {
   OrganizationResponse,
   Role,
   UploadResponse,
+  ValidationIssueResponse,
+  ValidationIssuesPageResponse,
 } from "../types/api";
 
 export class ApiError extends Error {
@@ -337,6 +341,114 @@ export function confirmBatchMapping(
     token,
     organizationId,
     body: JSON.stringify(payload),
+  });
+}
+
+export function validateImportBatch(
+  token: string,
+  organizationId: string,
+  batchId: string
+): Promise<ImportBatchDetail> {
+  return request<ImportBatchDetail>(`/import-batches/${batchId}/validate`, {
+    method: "POST",
+    token,
+    organizationId,
+  });
+}
+
+export function getValidationIssues(
+  token: string,
+  organizationId: string,
+  batchId: string,
+  opts?: { severity?: string; issueType?: string; limit?: number; offset?: number }
+): Promise<ValidationIssuesPageResponse> {
+  const params = new URLSearchParams();
+  if (opts?.severity) params.set("severity", opts.severity);
+  if (opts?.issueType) params.set("issue_type", opts.issueType);
+  if (opts?.limit !== undefined) params.set("limit", String(opts.limit));
+  if (opts?.offset !== undefined) params.set("offset", String(opts.offset));
+  const qs = params.toString() ? `?${params.toString()}` : "";
+  return request<ValidationIssuesPageResponse>(
+    `/import-batches/${batchId}/validation-issues${qs}`,
+    { token, organizationId }
+  );
+}
+
+export async function downloadValidationCsv(
+  token: string,
+  organizationId: string,
+  batchId: string
+): Promise<void> {
+  const response = await fetch(
+    `/api/v1/import-batches/${batchId}/validation-issues?export=csv`,
+    {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "X-Organization-Id": organizationId,
+      },
+    }
+  );
+  if (!response.ok) {
+    throw new ApiError(response.status, `CSV export failed (${response.status})`);
+  }
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  try {
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `validation-issues-${batchId}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+export function reviewValidationIssue(
+  token: string,
+  organizationId: string,
+  batchId: string,
+  issueId: string,
+  humanReviewed: boolean
+): Promise<ValidationIssueResponse> {
+  return request<ValidationIssueResponse>(
+    `/import-batches/${batchId}/validation-issues/${issueId}/review`,
+    {
+      method: "POST",
+      token,
+      organizationId,
+      body: JSON.stringify({ human_reviewed: humanReviewed }),
+    }
+  );
+}
+
+export function approveImportBatch(
+  token: string,
+  organizationId: string,
+  batchId: string,
+  idempotencyKey: string,
+  payload: ApproveImportBatchRequest
+): Promise<ApproveImportBatchResponse> {
+  return request<ApproveImportBatchResponse>(`/import-batches/${batchId}/approve`, {
+    method: "POST",
+    token,
+    organizationId,
+    headers: { "Idempotency-Key": idempotencyKey },
+    body: JSON.stringify(payload),
+  });
+}
+
+export function retryImportBatch(
+  token: string,
+  organizationId: string,
+  batchId: string
+): Promise<ImportBatchDetail> {
+  return request<ImportBatchDetail>(`/import-batches/${batchId}/retry`, {
+    method: "POST",
+    token,
+    organizationId,
   });
 }
 
