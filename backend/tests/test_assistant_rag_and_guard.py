@@ -88,13 +88,18 @@ class AdversarialHallucinatingLLM:
 def test_identifier_extraction_normalization_and_causal_regex() -> None:
     """Verify hyphenated English words aren't IDs, spacing normalizes, & causal phrases catch."""
     assert (
-        _extract_identifiers("Overheating after oil top-offs and auto-reverse [EV-0001] [EV-0446]")
+        _extract_identifiers(
+            "Overheating after oil top-offs 30-day audit and auto-reverse [EV-0001] [EV-0446]"
+        )
         == []
     )
-    assert _extract_identifiers("MY2019-2020 MY 2019-2020 PE21019 21V-972200 DG9C-2078-A") == [
+    assert _extract_identifiers(
+        "MY2019-2020 MY 2019-2020 PE21019 21V-972200 99Z999000 DG9C-2078-A"
+    ) == [
         "MY20192020",
         "PE21019",
         "21V972200",
+        "99Z999000",
         "DG9C2078A",
     ]
     norm_sprinter = _normalize_ident_text("Daimler Vans 21V972000 (21V-972) MY 2019-2020 Sprinter")
@@ -394,6 +399,65 @@ def test_m7_regression_causal_provenance_structural_vs_causal_and_missing_reclas
             assert ok_causal.citation_valid is True
             assert ok_causal.outcome == "grounded"
             assert len(ok_causal.claims) == 1
+
+            # Wrong component/mechanism citing THAT SAME verified investigation MUST reject!
+            set_tenant_context(db, uuid.UUID(org_id))
+            mismatched_mechanism_payload = {
+                "summary": (
+                    f"The root cause was corroded rear axle bearing fracture [{inv_ev_code}]."
+                ),
+                "claims": [
+                    {
+                        "statement": (
+                            "The root cause was corroded rear axle bearing fracture "
+                            f"[{inv_ev_code}]."
+                        ),
+                        "evidence_codes": [inv_ev_code],
+                        "claim_kind": "documented_fact",
+                    }
+                ],
+                "contradictions": [],
+                "missing_evidence": [],
+                "abstained": False,
+                "abstention_reason": None,
+            }
+            bad_mech = query_investigation_assistant(
+                db,
+                organization_id=uuid.UUID(org_id),
+                actor_id=None,
+                payload=AssistantQueryRequest(query="Internal 8D Sprinter ESP parameter review"),
+                llm_provider_override=RegressionProbeLLM(mismatched_mechanism_payload),
+            )
+            db.commit()
+            assert bad_mech.citation_valid is False
+            assert bad_mech.outcome == "rejected_citation_guard"
+            assert bad_mech.claims == []
+            assert any("does not align" in msg for msg in bad_mech.unsupported_claims_rejected)
+
+            # Deliberate abstention: non-existent queried ID (even with generic words) & off-domain
+            set_tenant_context(db, uuid.UUID(org_id))
+            abs_missing_id = query_investigation_assistant(
+                db,
+                organization_id=uuid.UUID(org_id),
+                actor_id=None,
+                payload=AssistantQueryRequest(
+                    query="Summarize recall campaign 99Z999000 Sprinter bracket"
+                ),
+            )
+            assert abs_missing_id.abstained is True
+            assert abs_missing_id.outcome == "abstained"
+
+            abs_off_domain = query_investigation_assistant(
+                db,
+                organization_id=uuid.UUID(org_id),
+                actor_id=None,
+                payload=AssistantQueryRequest(
+                    query="Semiconductor cleanroom photoresist wafer lithography etching thickness"
+                ),
+            )
+            assert abs_off_domain.abstained is True
+            assert abs_off_domain.outcome == "abstained"
+            db.commit()
 
         # Strip human_reviewed on CONFIRMED_AS in DB -> guard MUST fail closed!
         with migrator_engine.begin() as conn:

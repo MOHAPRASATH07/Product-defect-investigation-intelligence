@@ -9,6 +9,7 @@ import statistics
 import time
 import uuid
 from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
 
@@ -41,19 +42,24 @@ PROMPT_VERSION = "m7-rag-v2"
 EV_CODE_RE = re.compile(r"\bEV-\d{4}\b", re.IGNORECASE)
 TOKEN_RE = re.compile(r"[a-z0-9]{4,}", re.IGNORECASE)
 MY_SPACE_RE = re.compile(r"\bMY\s+(\d{4})\b", re.IGNORECASE)
-RECALL_SHORT_RE = re.compile(r"^(\d{2}[EFVCT])(\d{3})$", re.IGNORECASE)
-RECALL_LONG_RE = re.compile(r"^(\d{2}[EFVCT]\d{3})000$", re.IGNORECASE)
+RECALL_SHORT_RE = re.compile(r"^(\d{2}[A-Z])(\d{3})$", re.IGNORECASE)
+RECALL_LONG_RE = re.compile(r"^(\d{2}[A-Z]\d{3})000$", re.IGNORECASE)
 MY_IDENT_RE = re.compile(r"^MY(\d{4})(\d{4})?$", re.IGNORECASE)
+DURATION_HYPHEN_RE = re.compile(
+    r"^\d{1,3}-(?:day|days|month|months|year|years|hour|hours|mile|miles|step|stage)$",
+    re.IGNORECASE,
+)
 IDENT_RE = re.compile(
     r"\b(?:"
-    r"\d{2}[EFVCT]-?\d{3}(?:000)?"
+    r"\d{2}[A-Z]-?\d{3}(?:000)?"
     r"|(?:PE|RQ|EA|AQ|DP)\d{5}"
     r"|(?=[A-Z0-9-]*\d)[A-Z0-9]{2,}-[A-Z0-9-]{1,}"
     r")\b",
     re.IGNORECASE,
 )
 INTERNAL_VERIFICATION_QUERY_RE = re.compile(
-    r"\b(?:internal\s+(?:factory\s+)?capa|30-day\s+capa|effectiveness\s+(?:audit|verif\w+)|"
+    r"\b(?:internal\s+(?:factory\s+)?capa|30-day\s+capa|supplier\s+capa|"
+    r"capa\s+verif\w+|effectiveness\s+(?:audit|verif\w+)|"
     r"verified\s+effective|confirmed\s+(?:internal\s+)?root\s+cause)\b",
     re.IGNORECASE,
 )
@@ -137,6 +143,40 @@ STOPWORDS = {
     "would",
 }
 
+QUERY_META_STOPWORDS = STOPWORDS | {
+    "campaign",
+    "campaigns",
+    "describe",
+    "explain",
+    "find",
+    "locate",
+    "show",
+    "summarize",
+}
+CAUSAL_MECHANISM_STOPWORDS = STOPWORDS | {
+    "cause",
+    "caused",
+    "confirmed",
+    "effective",
+    "resulted",
+    "root",
+    "verified",
+}
+
+
+@dataclass(frozen=True)
+class VerifiedCausalEdgeInfo:
+    """Subject, object, provenance, and mechanism tokens of a verified CONFIRMED_AS edge."""
+
+    edge_id: uuid.UUID
+    source_type: str
+    source_id: uuid.UUID
+    source_label: str
+    target_label: str
+    evidence_excerpt: str
+    terms: frozenset[str]
+    identifiers: frozenset[str]
+
 SYSTEM_PROMPT = """You are an evidence-traceable engineering investigation assistant.
 Rules you MUST obey strictly:
 1. Answer ONLY using the numbered [EV-xxxx] evidence items provided in the prompt. Never
@@ -211,7 +251,10 @@ def _extract_identifiers(text: str) -> list[str]:
     normalized_dash = collapsed_my.replace("\u2013", "-").replace("\u2014", "-")
     seen: list[str] = []
     for match in IDENT_RE.finditer(normalized_dash):
-        ident = _normalize_ident_text(match.group(0))
+        raw_tok = match.group(0)
+        if DURATION_HYPHEN_RE.match(raw_tok):
+            continue
+        ident = _normalize_ident_text(raw_tok)
         if ident and ident not in seen:
             seen.append(ident)
     return seen
@@ -240,8 +283,8 @@ def _load_verified_causal_and_capa_entities(
     db: Session,
     *,
     organization_id: uuid.UUID,
-) -> tuple[set[tuple[str, uuid.UUID]], set[tuple[str, uuid.UUID]]]:
-    """Return entity keys backed by human-reviewed provenance-complete CONFIRMED_AS / CAPA."""
+) -> tuple[dict[tuple[str, uuid.UUID], list[VerifiedCausalEdgeInfo]], set[tuple[str, uuid.UUID]]]:
+    """Return verified CONFIRMED_AS edge descriptors by entity key & verified CAPA entity keys."""
     causal_edges = (
         db.execute(
             select(GraphEdge).where(
@@ -257,8 +300,8 @@ def _load_verified_causal_and_capa_entities(
         .scalars()
         .all()
     )
-    causal_entities: set[tuple[str, uuid.UUID]] = set()
-    confirmed_inv_ids: list[uuid.UUID] = []
+    valid_edges: list[GraphEdge] = []
+    target_hyp_ids: list[uuid.UUID] = []
     for edge in causal_edges:
         has_provenance = edge.provenance_id is not None or (
             bool(edge.source_field)
@@ -267,29 +310,61 @@ def _load_verified_causal_and_capa_entities(
         )
         if not has_provenance:
             continue
-        causal_entities.add((edge.source_type, edge.source_id))
-        causal_entities.add((edge.target_type, edge.target_id))
-        if edge.source_type == "investigation":
-            confirmed_inv_ids.append(edge.source_id)
+        valid_edges.append(edge)
+        if edge.target_type == "hypothesis":
+            target_hyp_ids.append(edge.target_id)
 
-    if confirmed_inv_ids:
-        hyp_docs = (
+    hyps_by_id: dict[uuid.UUID, RootCauseHypothesis] = {}
+    if target_hyp_ids:
+        for hyp in (
             db.execute(
-                select(RootCauseHypothesis.supporting_document_id).where(
+                select(RootCauseHypothesis).where(
                     RootCauseHypothesis.organization_id == organization_id,
-                    RootCauseHypothesis.investigation_id.in_(confirmed_inv_ids),
+                    RootCauseHypothesis.id.in_(target_hyp_ids),
                     RootCauseHypothesis.status == "confirmed",
                     RootCauseHypothesis.reviewer_id.is_not(None),
                     RootCauseHypothesis.reviewed_at.is_not(None),
-                    RootCauseHypothesis.supporting_document_id.is_not(None),
                 )
             )
             .scalars()
             .all()
+        ):
+            hyps_by_id[hyp.id] = hyp
+
+    causal_by_entity: dict[tuple[str, uuid.UUID], list[VerifiedCausalEdgeInfo]] = {}
+    for edge in valid_edges:
+        hyp = hyps_by_id.get(edge.target_id) if edge.target_type == "hypothesis" else None
+        full_cause_text = " ".join(
+            p
+            for p in (
+                edge.target_label or "",
+                hyp.description if hyp else "",
+                edge.evidence_excerpt or "",
+                hyp.evidence_summary or "" if hyp else "",
+            )
+            if p
         )
-        for doc_id in hyp_docs:
-            if doc_id is not None:
-                causal_entities.add(("document", doc_id))
+        mech_terms = frozenset(
+            t.lower()
+            for t in TOKEN_RE.findall(full_cause_text)
+            if t.lower() not in CAUSAL_MECHANISM_STOPWORDS
+        )
+        edge_info = VerifiedCausalEdgeInfo(
+            edge_id=edge.id,
+            source_type=edge.source_type,
+            source_id=edge.source_id,
+            source_label=edge.source_label or "",
+            target_label=hyp.description if hyp else (edge.target_label or ""),
+            evidence_excerpt=edge.evidence_excerpt or "",
+            terms=mech_terms,
+            identifiers=frozenset(_extract_identifiers(full_cause_text)),
+        )
+        causal_by_entity.setdefault((edge.source_type, edge.source_id), []).append(edge_info)
+        causal_by_entity.setdefault((edge.target_type, edge.target_id), []).append(edge_info)
+        if hyp and hyp.supporting_document_id is not None:
+            causal_by_entity.setdefault(("document", hyp.supporting_document_id), []).append(
+                edge_info
+            )
 
     ver_rows = db.execute(
         select(Verification, CorrectiveAction.investigation_id)
@@ -308,7 +383,24 @@ def _load_verified_causal_and_capa_entities(
         if ver.evidence_document_id is not None:
             capa_entities.add(("document", ver.evidence_document_id))
 
-    return causal_entities, capa_entities
+    return causal_by_entity, capa_entities
+
+
+def _causal_claim_matches_edge(statement: str, edge: VerifiedCausalEdgeInfo) -> bool:
+    """Verify causal claim aligns with the mechanism/identifiers of a CONFIRMED_AS edge."""
+    stmt_terms = {
+        t.lower()
+        for t in TOKEN_RE.findall(statement)
+        if t.lower() not in CAUSAL_MECHANISM_STOPWORDS
+    }
+    stmt_idents = set(_extract_identifiers(statement))
+    overlap = len(stmt_terms & edge.terms)
+    ident_overlap = len(stmt_idents & edge.identifiers)
+    return (
+        overlap >= 2
+        or (ident_overlap >= 1 and overlap >= 1)
+        or (0 < len(edge.terms) <= 2 and overlap >= 1)
+    )
 
 
 def _detect_contradictions_and_gaps(
@@ -322,17 +414,17 @@ def _detect_contradictions_and_gaps(
     list[str],
     bool,
     bool,
-    set[tuple[str, uuid.UUID]],
+    dict[tuple[str, uuid.UUID], list[VerifiedCausalEdgeInfo]],
     set[tuple[str, uuid.UUID]],
 ]:
     """Deterministically extract contradictions, gaps, and causal/CAPA verification status."""
     contradictions: list[AssistantContradictionItem] = []
     missing: list[str] = []
 
-    causal_entities, capa_entities = _load_verified_causal_and_capa_entities(
+    causal_by_entity, capa_entities = _load_verified_causal_and_capa_entities(
         db, organization_id=organization_id
     )
-    has_confirmed_causal = any((it.source_type, it.source_id) in causal_entities for it in drawer)
+    has_confirmed_causal = any((it.source_type, it.source_id) in causal_by_entity for it in drawer)
     has_verified_capa = any((it.source_type, it.source_id) in capa_entities for it in drawer)
 
     camp_ids = [
@@ -422,7 +514,7 @@ def _detect_contradictions_and_gaps(
         missing,
         has_confirmed_causal,
         has_verified_capa,
-        causal_entities,
+        causal_by_entity,
         capa_entities,
     )
 
@@ -447,10 +539,10 @@ def _check_pre_llm_abstention(
             "remain Unknown / Not Present in Source."
         )
 
-    # Reject completely off-topic queries where neither identifiers nor domain terms match
+    # Reject queries whose queried identifiers are absent OR have zero non-generic term overlap
     q_idents = set(_extract_identifiers(query))
     q_terms = {
-        t.lower() for t in TOKEN_RE.findall(query) if t.lower() not in STOPWORDS
+        t.lower() for t in TOKEN_RE.findall(query) if t.lower() not in QUERY_META_STOPWORDS
     }
     combined_corpus = " ".join(
         (
@@ -465,13 +557,12 @@ def _check_pre_llm_abstention(
 
     ident_hits = sum(1 for ident in q_idents if _ident_present_in_evidence(ident, norm_corpus))
     term_hits = len(q_terms & corpus_terms)
-    top_score = max((it.score for it in drawer), default=0.0)
-    if q_idents and ident_hits == 0 and term_hits == 0:
+    if q_idents and ident_hits == 0:
         return (
             "Abstaining from conclusion: queried identifiers do not appear in retrieved "
             "organization records."
         )
-    if not q_idents and term_hits == 0 and top_score < 0.02:
+    if term_hits == 0 and ident_hits == 0:
         return (
             "Abstaining from conclusion: no retrieved evidence meaningfully supports the query."
         )
@@ -484,7 +575,7 @@ def _statement_supported_by_cited_evidence(
     cited_codes: list[str],
     full_by_code: dict[str, EvidenceItem],
     drawer_by_code: dict[str, SearchResultItem],
-    verified_causal_entities: set[tuple[str, uuid.UUID]],
+    verified_causal_by_entity: dict[tuple[str, uuid.UUID], list[VerifiedCausalEdgeInfo]],
     verified_capa_entities: set[tuple[str, uuid.UUID]],
 ) -> tuple[bool, str]:
     if not cited_codes:
@@ -494,9 +585,11 @@ def _statement_supported_by_cited_evidence(
     cite_has_capa = any(
         (it.source_type, it.source_id) in verified_capa_entities for it in cited_items
     )
-    cite_has_causal = any(
-        (it.source_type, it.source_id) in verified_causal_entities for it in cited_items
-    )
+    cited_causal_edges = [
+        edge
+        for it in cited_items
+        for edge in verified_causal_by_entity.get((it.source_type, it.source_id), [])
+    ]
 
     if CAPA_CLAIM_RE.search(statement) and not cite_has_capa:
         return (
@@ -504,12 +597,19 @@ def _statement_supported_by_cited_evidence(
             "Claim asserts verified CAPA effectiveness absent in database verification records",
         )
 
-    if CAUSAL_CLAIM_RE.search(statement) and not cite_has_causal:
-        return (
-            False,
-            "Claim asserts causal / root-cause conclusion without verified CONFIRMED_AS "
-            "provenance and human review",
-        )
+    if CAUSAL_CLAIM_RE.search(statement):
+        if not cited_causal_edges:
+            return (
+                False,
+                "Claim asserts causal / root-cause conclusion without verified CONFIRMED_AS "
+                "provenance and human review",
+            )
+        if not any(_causal_claim_matches_edge(statement, edge) for edge in cited_causal_edges):
+            return (
+                False,
+                "Claim causal mechanism does not align with verified CONFIRMED_AS edge(s) for "
+                f"cited evidence {cited_codes}",
+            )
 
     cited_texts: list[str] = []
     for code in cited_codes:
@@ -748,7 +848,7 @@ def query_investigation_assistant(
                 cited_codes=valid_codes,
                 full_by_code=full_by_code,
                 drawer_by_code=drawer_by_code,
-                verified_causal_entities=causal_entities,
+                verified_causal_by_entity=causal_entities,
                 verified_capa_entities=capa_entities,
             )
             if supported:
@@ -823,16 +923,24 @@ def query_investigation_assistant(
             if s and s not in missing_evidence:
                 missing_evidence.append(s)
 
-        # Guard summary against uncited causal/CAPA assertions when drawer lacks verification
+        # Guard summary against uncited or mismatched causal/CAPA assertions
         if raw_summary:
             if CAPA_CLAIM_RE.search(raw_summary) and not has_capa:
                 unsupported_rejected.append(
                     f"Summary CAPA claim blocked: {raw_summary}"
                 )
-            elif CAUSAL_CLAIM_RE.search(raw_summary) and not has_causal:
-                unsupported_rejected.append(
-                    f"Summary causal claim blocked: {raw_summary}"
-                )
+            elif CAUSAL_CLAIM_RE.search(raw_summary):
+                drawer_causal_edges = [
+                    edge
+                    for it in drawer
+                    for edge in causal_entities.get((it.source_type, it.source_id), [])
+                ]
+                if not drawer_causal_edges or not any(
+                    _causal_claim_matches_edge(raw_summary, edge) for edge in drawer_causal_edges
+                ):
+                    unsupported_rejected.append(
+                        f"Summary causal claim blocked: {raw_summary}"
+                    )
 
         model_abstained = bool(parsed.get("abstained"))
         model_abstain_reason = (
