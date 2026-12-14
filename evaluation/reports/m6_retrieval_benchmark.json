@@ -10,18 +10,25 @@
         "mode": "exact",
         "top_k": 5,
         "embedding_model": null,
-        "reranker_model": null
+        "reranker_model": null,
+        "git_commit": "f0721da",
+        "python_version": "3.12.4",
+        "corpus_evidence_items": 551,
+        "corpus_sha256_prefix": "d7f66e77fe352bc3",
+        "ground_truth_sha256_prefix": "e3922f851e37b1dd",
+        "rerank_pool_size": 12,
+        "deterministic_seed": 42
       },
       "metrics": {
-        "questions_evaluated": 10,
-        "precision_at_k": 0.44,
-        "recall_at_k": 0.475,
-        "mrr": 0.6,
-        "ndcg_at_k": 0.3996,
-        "graph_evidence_recall": 0.375
+        "questions_evaluated": 18,
+        "precision_at_k": 0.4,
+        "recall_at_k": 0.3935,
+        "mrr": 0.5,
+        "ndcg_at_k": 0.3667,
+        "graph_evidence_recall": 0.4722
       },
-      "latency_ms_p50": 34.19,
-      "latency_ms_p95": 72.4
+      "latency_ms_p50": 39.2,
+      "latency_ms_p95": 140.94
     },
     {
       "experiment_code": "E2",
@@ -30,18 +37,25 @@
         "mode": "keyword",
         "top_k": 5,
         "embedding_model": null,
-        "reranker_model": null
+        "reranker_model": null,
+        "git_commit": "f0721da",
+        "python_version": "3.12.4",
+        "corpus_evidence_items": 551,
+        "corpus_sha256_prefix": "d7f66e77fe352bc3",
+        "ground_truth_sha256_prefix": "e3922f851e37b1dd",
+        "rerank_pool_size": 12,
+        "deterministic_seed": 42
       },
       "metrics": {
-        "questions_evaluated": 10,
-        "precision_at_k": 0.64,
-        "recall_at_k": 0.4833,
-        "mrr": 0.675,
-        "ndcg_at_k": 0.4535,
-        "graph_evidence_recall": 0.75
+        "questions_evaluated": 18,
+        "precision_at_k": 0.5889,
+        "recall_at_k": 0.5093,
+        "mrr": 0.6806,
+        "ndcg_at_k": 0.4582,
+        "graph_evidence_recall": 0.8333
       },
-      "latency_ms_p50": 36.67,
-      "latency_ms_p95": 43.41
+      "latency_ms_p50": 93.12,
+      "latency_ms_p95": 119.08
     },
     {
       "experiment_code": "E3",
@@ -50,18 +64,25 @@
         "mode": "dense",
         "top_k": 5,
         "embedding_model": "BAAI/bge-small-en-v1.5",
-        "reranker_model": null
+        "reranker_model": null,
+        "git_commit": "f0721da",
+        "python_version": "3.12.4",
+        "corpus_evidence_items": 551,
+        "corpus_sha256_prefix": "d7f66e77fe352bc3",
+        "ground_truth_sha256_prefix": "e3922f851e37b1dd",
+        "rerank_pool_size": 12,
+        "deterministic_seed": 42
       },
       "metrics": {
-        "questions_evaluated": 10,
-        "precision_at_k": 0.66,
-        "recall_at_k": 0.75,
-        "mrr": 0.9,
-        "ndcg_at_k": 0.616,
-        "graph_evidence_recall": 0.75
+        "questions_evaluated": 18,
+        "precision_at_k": 0.6,
+        "recall_at_k": 0.7685,
+        "mrr": 0.8102,
+        "ndcg_at_k": 0.5831,
+        "graph_evidence_recall": 0.5
       },
-      "latency_ms_p50": 56.87,
-      "latency_ms_p95": 846.49
+      "latency_ms_p50": 101.97,
+      "latency_ms_p95": 1563.3
     },
     {
       "experiment_code": "E4",
@@ -70,18 +91,25 @@
         "mode": "hybrid",
         "top_k": 5,
         "embedding_model": "BAAI/bge-small-en-v1.5",
-        "reranker_model": null
+        "reranker_model": null,
+        "git_commit": "f0721da",
+        "python_version": "3.12.4",
+        "corpus_evidence_items": 551,
+        "corpus_sha256_prefix": "d7f66e77fe352bc3",
+        "ground_truth_sha256_prefix": "e3922f851e37b1dd",
+        "rerank_pool_size": 12,
+        "deterministic_seed": 42
       },
       "metrics": {
-        "questions_evaluated": 10,
-        "precision_at_k": 0.64,
-        "recall_at_k": 0.5833,
-        "mrr": 0.7333,
-        "ndcg_at_k": 0.521,
-        "graph_evidence_recall": 0.75
+        "questions_evaluated": 18,
+        "precision_at_k": 0.6778,
+        "recall_at_k": 0.8574,
+        "mrr": 0.7843,
+        "ndcg_at_k": 0.7018,
+        "graph_evidence_recall": 0.9167
       },
-      "latency_ms_p50": 75.02,
-      "latency_ms_p95": 87.06
+      "latency_ms_p50": 146.42,
+      "latency_ms_p95": 200.99
     },
     {
       "experiment_code": "E5",
@@ -90,18 +118,25 @@
         "mode": "hybrid_graph",
         "top_k": 5,
         "embedding_model": "BAAI/bge-small-en-v1.5",
-        "reranker_model": null
+        "reranker_model": null,
+        "git_commit": "f0721da",
+        "python_version": "3.12.4",
+        "corpus_evidence_items": 551,
+        "corpus_sha256_prefix": "d7f66e77fe352bc3",
+        "ground_truth_sha256_prefix": "e3922f851e37b1dd",
+        "rerank_pool_size": 12,
+        "deterministic_seed": 42
       },
       "metrics": {
-        "questions_evaluated": 10,
-        "precision_at_k": 0.64,
-        "recall_at_k": 0.6333,
-        "mrr": 0.7333,
-        "ndcg_at_k": 0.5574,
+        "questions_evaluated": 18,
+        "precision_at_k": 0.6889,
+        "recall_at_k": 0.8713,
+        "mrr": 0.7843,
+        "ndcg_at_k": 0.7112,
         "graph_evidence_recall": 1.0
       },
-      "latency_ms_p50": 76.52,
-      "latency_ms_p95": 107.87
+      "latency_ms_p50": 143.68,
+      "latency_ms_p95": 274.64
     },
     {
       "experiment_code": "E6",
@@ -110,18 +145,25 @@
         "mode": "hybrid_graph_rerank",
         "top_k": 5,
         "embedding_model": "BAAI/bge-small-en-v1.5",
-        "reranker_model": "Xenova/ms-marco-MiniLM-L-6-v2"
+        "reranker_model": "Xenova/ms-marco-MiniLM-L-6-v2",
+        "git_commit": "f0721da",
+        "python_version": "3.12.4",
+        "corpus_evidence_items": 551,
+        "corpus_sha256_prefix": "d7f66e77fe352bc3",
+        "ground_truth_sha256_prefix": "e3922f851e37b1dd",
+        "rerank_pool_size": 12,
+        "deterministic_seed": 42
       },
       "metrics": {
-        "questions_evaluated": 10,
-        "precision_at_k": 0.82,
-        "recall_at_k": 0.69,
-        "mrr": 1.0,
-        "ndcg_at_k": 0.7039,
-        "graph_evidence_recall": 0.75
+        "questions_evaluated": 18,
+        "precision_at_k": 0.7111,
+        "recall_at_k": 0.8759,
+        "mrr": 0.963,
+        "ndcg_at_k": 0.787,
+        "graph_evidence_recall": 0.9167
       },
-      "latency_ms_p50": 1561.26,
-      "latency_ms_p95": 1859.67
+      "latency_ms_p50": 903.19,
+      "latency_ms_p95": 1300.64
     },
     {
       "experiment_code": "E_COLBERT",
@@ -129,18 +171,25 @@
       "config": {
         "mode": "hybrid_graph_colbert_rerank",
         "top_k": 5,
-        "colbert_model": "answerdotai/answerai-colbert-small-v1"
+        "colbert_model": "answerdotai/answerai-colbert-small-v1",
+        "git_commit": "f0721da",
+        "python_version": "3.12.4",
+        "corpus_evidence_items": 551,
+        "corpus_sha256_prefix": "d7f66e77fe352bc3",
+        "ground_truth_sha256_prefix": "e3922f851e37b1dd",
+        "rerank_pool_size": 12,
+        "deterministic_seed": 42
       },
       "metrics": {
-        "questions_evaluated": 10,
-        "precision_at_k": 0.68,
-        "recall_at_k": 0.475,
-        "mrr": 0.9,
-        "ndcg_at_k": 0.5106,
-        "graph_evidence_recall": 0.375
+        "questions_evaluated": 18,
+        "precision_at_k": 0.6333,
+        "recall_at_k": 0.7972,
+        "mrr": 0.8981,
+        "ndcg_at_k": 0.6649,
+        "graph_evidence_recall": 0.6667
       },
-      "latency_ms_p50": 384.7,
-      "latency_ms_p95": 423.46
+      "latency_ms_p50": 527.16,
+      "latency_ms_p95": 593.07
     }
   ]
 }

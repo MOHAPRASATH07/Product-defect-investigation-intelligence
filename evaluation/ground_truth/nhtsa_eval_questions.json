@@ -1,9 +1,22 @@
 {
-  "dataset_name": "SQIP Curated NHTSA Retrieval Ground Truth",
-  "provenance_policy": "All questions, expected_record_ids, and graded_relevance labels were authored manually from verified public NHTSA records (FLAT_INV, FLAT_RCL_POST_2010, COMPLAINTS_RECEIVED_2025-2026, and 16 Part 573 PDFs) with zero LLM-generated labels and disjoint (CAMPNO, NHTSA_ACTION_NUMBER) dev_tuning vs held_out_test clusters.",
+  "dataset_name": "SQIP Curated NHTSA Retrieval Ground Truth (Milestone 6.1 Expanded Audit Set)",
+  "provenance_policy": "All 26 questions, expected_record_ids, and graded_relevance labels were authored manually from verified public NHTSA records (FLAT_INV, FLAT_RCL_POST_2010, COMPLAINTS_RECEIVED_2025-2026, and 16 Part 573 PDFs) with zero synthetic business records, zero LLM-generated labels, and strictly disjoint campaign/investigation/document/complaint clusters across dev_tuning (8) and held_out_test (18).",
   "splits": {
-    "dev_tuning_clusters": ["23V210000", "RQ22003", "22V867000", "PE22001", "22V709000", "PE22006", "10V610000"],
-    "held_out_test_clusters": ["23V236000", "PE22004", "23V162000", "RQ22004", "22V796000", "PE21019", "24V031000", "PE23001", "11E015000", "10E057000", "AQ08001", "10V090000", "21V537000", "22V176000"]
+    "dev_tuning_clusters": [
+      "23V210000", "23V094000", "RQ22003", "89880-T4500", "23V210000_RCLRPT-23V210-6195.PDF", "23V210000_RMISC-23V210-4903.pdf",
+      "22V867000", "PE22001", "32109-T6Z-A000", "22V867000_RCLRPT-22V867-9604.PDF", "22V867000_RCRIT-22V867-5567.PDF",
+      "22V709000", "PE22006", "84966435, 84704472, 84704495", "22V709000_RCLRPT-22V709-6245.PDF", "22V709000_RCRIT-22V709-1109.pdf",
+      "10V610000", "81716", "2052328", "2052330"
+    ],
+    "held_out_test_clusters": [
+      "23V236000", "PE22004", "83870-R0004", "23V236000_RCLRPT-23V236-7712.PDF", "23V236000_RMISC-23V236-8289.pdf",
+      "23V162000", "RQ22004", "DG9C-2078-A", "23V162000_RCLRPT-23V162-3924.PDF", "23V162000_RMISC-23V162-7266.pdf",
+      "22V796000", "21V972000", "PE21019", "22V796000_RCLRPT-22V796-1480.PDF", "22V796000_RMISC-22V796-1578.pdf",
+      "24V031000", "24V031", "PE23001", "2052306", "24V031000_RCLRPT-24V031-8781.PDF", "24V031000_RMISC-24V031-1359.pdf",
+      "11E015000", "10E057000", "AQ08001", "10V090000", "82058",
+      "19V435000", "21V537000", "DB5Z-5B759-B Left Rear Knuckle and DB5Z-5B758-B Right Rear Knuckle", "21V537000_RCLRPT-21V537-1447.PDF", "21V537000_RMISC-21V537-6608.pdf",
+      "22V176000", "2052312", "2052319", "2052322", "2052333", "2052337"
+    ]
   },
   "questions": [
     {
@@ -31,6 +44,17 @@
     {
       "question_id": "DEV-03",
       "split": "dev_tuning",
+      "query_category": "technical_terminology",
+      "question_text": "improperly crimped coaxial camera connector causing black reverse image on Cadillac XT5",
+      "required_filters": {},
+      "expected_record_ids": ["PE22006", "22V709000"],
+      "expected_document_filenames": ["22V709000_RCLRPT-22V709-6245.PDF"],
+      "graded_relevance": {"PE22006": 2, "22V709000": 2, "22V709000_RCLRPT-22V709-6245.PDF": 2, "22V709000_RCRIT-22V709-1109.pdf": 1},
+      "reference_facts": ["GM XT5/XT6/Acadia surround vision rearview camera coaxial connector under PE22006 / 22V709000."]
+    },
+    {
+      "question_id": "DEV-04",
+      "split": "dev_tuning",
       "query_category": "missing_or_contradictory_evidence",
       "question_text": "10V610000 Altec manufacturing begin and end date anomaly",
       "required_filters": {"campno": "10V610000"},
@@ -38,6 +62,51 @@
       "expected_document_filenames": [],
       "graded_relevance": {"10V610000": 2, "81716": 2},
       "reference_facts": ["10V610000 retains raw BGMAN=20040901 > ENDMAN=19970330 flagged as inconsistent_date_range."]
+    },
+    {
+      "question_id": "DEV-05",
+      "split": "dev_tuning",
+      "query_category": "multi_hop_graph_traversal",
+      "question_text": "Genesis seat belt pretensioner cap remedy recall 23V210000 Part 573 filing and chronology",
+      "required_filters": {},
+      "expected_record_ids": ["RQ22003", "23V210000", "23V094000"],
+      "expected_document_filenames": ["23V210000_RCLRPT-23V210-6195.PDF", "23V210000_RMISC-23V210-4903.pdf"],
+      "graded_relevance": {"23V210000": 2, "23V210000_RCLRPT-23V210-6195.PDF": 2, "23V210000_RMISC-23V210-4903.pdf": 2, "RQ22003": 1, "23V094000": 1},
+      "reference_facts": ["23V210000 linked to RQ22003 and Part 573 filings RCLRPT-23V210-6195.PDF & RMISC-23V210-4903.pdf."]
+    },
+    {
+      "question_id": "DEV-06",
+      "split": "dev_tuning",
+      "query_category": "exact_identifier",
+      "question_text": "part 32109-T6Z-A000 Honda Ridgeline tailgate wiring recall remedy",
+      "required_filters": {},
+      "expected_record_ids": ["22V867000", "PE22001"],
+      "expected_document_filenames": ["22V867000_RCRIT-22V867-5567.PDF"],
+      "graded_relevance": {"22V867000": 2, "PE22001": 1, "22V867000_RCRIT-22V867-5567.PDF": 2},
+      "reference_facts": ["Honda Ridgeline recall 22V867000 remedy TSB RCRIT-22V867-5567.PDF and wiring harness 32109-T6Z-A000."]
+    },
+    {
+      "question_id": "DEV-07",
+      "split": "dev_tuning",
+      "query_category": "technical_terminology",
+      "question_text": "2018 Honda Pilot engine idle stop-start system failing to restart in traffic",
+      "required_filters": {},
+      "expected_record_ids": ["2052328"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"2052328": 2},
+      "reference_facts": ["Complaint 2052328 describes auto start/stop issue on a 2018 Honda Pilot."]
+    },
+    {
+      "question_id": "DEV-08",
+      "split": "dev_tuning",
+      "query_category": "insufficient_evidence_abstention",
+      "question_text": "2013 Kia Sorento paint delamination factory clearcoat root cause and supplier CAPA verification",
+      "required_filters": {},
+      "expected_record_ids": ["2052330"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"2052330": 1},
+      "known_limitations": "Only a single 2025-2026 complaint (2052330) exists; no factory root cause or CAPA verification exists.",
+      "reference_facts": ["Must report absence of root cause and supplier CAPA verification."]
     },
     {
       "question_id": "TEST-01",
@@ -64,6 +133,17 @@
     {
       "question_id": "TEST-03",
       "split": "held_out_test",
+      "query_category": "exact_identifier",
+      "question_text": "DB5Z-5B759-B Ford Explorer recall 21V537000 rear suspension toe link",
+      "required_filters": {},
+      "expected_record_ids": ["21V537000", "19V435000"],
+      "expected_document_filenames": ["21V537000_RCLRPT-21V537-1447.PDF"],
+      "graded_relevance": {"21V537000": 2, "21V537000_RCLRPT-21V537-1447.PDF": 2, "21V537000_RMISC-21V537-6608.pdf": 1, "19V435000": 1},
+      "reference_facts": ["Ford Explorer rear suspension toe link fracture recalls 19V435000 and 21V537000 (DB5Z-5B759-B)."]
+    },
+    {
+      "question_id": "TEST-04",
+      "split": "held_out_test",
       "query_category": "technical_terminology",
       "question_text": "motorized minivan side entrance failing to detect obstruction and retract during closure",
       "required_filters": {},
@@ -73,40 +153,95 @@
       "reference_facts": ["Kia Carnival power sliding door auto-reverse failure under PE22004 / 23V236000."]
     },
     {
-      "question_id": "TEST-04",
+      "question_id": "TEST-05",
       "split": "held_out_test",
       "query_category": "technical_terminology",
       "question_text": "commercial delivery van unexpectedly rolling away after driver shifts transmission into park due to pawl fatigue",
       "required_filters": {},
-      "expected_record_ids": ["PE21019", "22V796000"],
+      "expected_record_ids": ["PE21019", "22V796000", "21V972000"],
       "expected_document_filenames": ["22V796000_RCLRPT-22V796-1480.PDF"],
-      "graded_relevance": {"PE21019": 2, "22V796000": 2, "22V796000_RCLRPT-22V796-1480.PDF": 2, "22V796000_RMISC-22V796-1578.pdf": 1},
+      "graded_relevance": {"PE21019": 2, "22V796000": 2, "22V796000_RCLRPT-22V796-1480.PDF": 2, "22V796000_RMISC-22V796-1578.pdf": 1, "21V972000": 1},
       "reference_facts": ["Daimler Sprinter parking pawl rollaway investigated under PE21019 and recalled under 22V796000."]
     },
     {
-      "question_id": "TEST-05",
+      "question_id": "TEST-06",
+      "split": "held_out_test",
+      "query_category": "technical_terminology",
+      "question_text": "flexible hydraulic brake line swelling or bursting causing sudden pedal travel loss and fluid leak",
+      "required_filters": {},
+      "expected_record_ids": ["23V162000", "RQ22004"],
+      "expected_document_filenames": ["23V162000_RCLRPT-23V162-3924.PDF"],
+      "graded_relevance": {"23V162000": 2, "RQ22004": 2, "23V162000_RCLRPT-23V162-3924.PDF": 2, "23V162000_RMISC-23V162-7266.pdf": 1},
+      "reference_facts": ["Ford Fusion / Lincoln MKZ front brake jounce hose rupture (RQ22004 / 23V162000)."]
+    },
+    {
+      "question_id": "TEST-07",
       "split": "held_out_test",
       "query_category": "technical_terminology",
       "question_text": "exterior windshield pillar decorative molding flying off vehicle at highway speed",
       "required_filters": {},
-      "expected_record_ids": ["PE23001", "24V031000"],
+      "expected_record_ids": ["PE23001", "24V031000", "24V031"],
       "expected_document_filenames": ["24V031000_RCLRPT-24V031-8781.PDF"],
-      "graded_relevance": {"PE23001": 2, "24V031000": 2, "24V031000_RCLRPT-24V031-8781.PDF": 1},
+      "graded_relevance": {"PE23001": 2, "24V031000": 2, "24V031": 1, "24V031000_RCLRPT-24V031-8781.PDF": 1},
       "reference_facts": ["Ford Explorer A-pillar trim panel detachment under PE23001 and recall 24V031000."]
     },
     {
-      "question_id": "TEST-06",
+      "question_id": "TEST-08",
+      "split": "held_out_test",
+      "query_category": "technical_terminology",
+      "question_text": "corroded rear subframe and loose control arm causing vehicle to pull sharply under braking",
+      "required_filters": {},
+      "expected_record_ids": ["2052333"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"2052333": 2},
+      "reference_facts": ["2025-2026 NHTSA consumer complaint 2052333 documents rusted rear subframe pulling under braking."]
+    },
+    {
+      "question_id": "TEST-09",
+      "split": "held_out_test",
+      "query_category": "technical_terminology",
+      "question_text": "coolant leaking into engine cylinder block requiring short block replacement on Ford Escape",
+      "required_filters": {},
+      "expected_record_ids": ["2052337"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"2052337": 2},
+      "reference_facts": ["2025-2026 NHTSA consumer complaint 2052337 reports Ford Escape coolant intrusion requiring short block replacement."]
+    },
+    {
+      "question_id": "TEST-10",
       "split": "held_out_test",
       "query_category": "multi_record_investigation",
       "question_text": "Ford Explorer A-pillar windshield trim clips retention recall remedy and customer complaints",
       "required_filters": {},
       "expected_record_ids": ["PE23001", "24V031000", "2052306"],
       "expected_document_filenames": ["24V031000_RCLRPT-24V031-8781.PDF", "24V031000_RMISC-24V031-1359.pdf"],
-      "graded_relevance": {"PE23001": 2, "24V031000": 2, "2052306": 2, "24V031000_RCLRPT-24V031-8781.PDF": 1},
+      "graded_relevance": {"PE23001": 2, "24V031000": 2, "2052306": 2, "24V031000_RCLRPT-24V031-8781.PDF": 1, "24V031000_RMISC-24V031-1359.pdf": 1},
       "reference_facts": ["Connects PE23001, recall 24V031000, and 2025-2026 consumer complaint 2052306 on A-pillar trim flying off."]
     },
     {
-      "question_id": "TEST-07",
+      "question_id": "TEST-11",
+      "split": "held_out_test",
+      "query_category": "multi_record_investigation",
+      "question_text": "New Flyer transit buses mobility restraint remote release seat belts supplied by American Seating",
+      "required_filters": {},
+      "expected_record_ids": ["10V090000", "82058"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"10V090000": 2, "82058": 2},
+      "reference_facts": ["Recall 10V090000 / record 82058 explicitly names American Seating as supplier of remote release belts."]
+    },
+    {
+      "question_id": "TEST-12",
+      "split": "held_out_test",
+      "query_category": "multi_record_investigation",
+      "question_text": "Volkswagen Taos and Tiguan rear suspension knuckle steering knuckle recall 22V176000",
+      "required_filters": {},
+      "expected_record_ids": ["22V176000"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"22V176000": 2},
+      "reference_facts": ["Volkswagen recall 22V176000 (while malformed 36-col row RECORD_ID=229132 is excluded during import validation)."]
+    },
+    {
+      "question_id": "TEST-13",
       "split": "held_out_test",
       "query_category": "multi_hop_graph_traversal",
       "question_text": "Meritor rear axle tie rod recall expansion campaign 11E015000 prior campaign",
@@ -117,7 +252,7 @@
       "reference_facts": ["11E015000 explicitly supersedes / expands earlier ArvinMeritor campaign 10E057000 (10E-057)."]
     },
     {
-      "question_id": "TEST-08",
+      "question_id": "TEST-14",
       "split": "held_out_test",
       "query_category": "multi_hop_graph_traversal",
       "question_text": "What official Part 573 filing and chronology describe PE21019 software parameter error in Mercedes Sprinter",
@@ -128,7 +263,18 @@
       "reference_facts": ["Graph path PE21019 --INVESTIGATION_HAS_CAMPAIGN--> 22V796000 --SUPPORTED_BY--> RCLRPT-22V796-1480.PDF & RMISC-22V796-1578.pdf."]
     },
     {
-      "question_id": "TEST-09",
+      "question_id": "TEST-15",
+      "split": "held_out_test",
+      "query_category": "multi_hop_graph_traversal",
+      "question_text": "Ford Explorer rear suspension toe link 21V537000 Part 573 defect notice and chronology",
+      "required_filters": {},
+      "expected_record_ids": ["21V537000"],
+      "expected_document_filenames": ["21V537000_RCLRPT-21V537-1447.PDF", "21V537000_RMISC-21V537-6608.pdf"],
+      "graded_relevance": {"21V537000": 2, "21V537000_RCLRPT-21V537-1447.PDF": 2, "21V537000_RMISC-21V537-6608.pdf": 2},
+      "reference_facts": ["Graph path 21V537000 --SUPPORTED_BY--> RCLRPT-21V537-1447.PDF & RMISC-21V537-6608.pdf."]
+    },
+    {
+      "question_id": "TEST-16",
       "split": "held_out_test",
       "query_category": "missing_or_contradictory_evidence",
       "question_text": "Pace American AQ08001 aluminum wheels supplied by Tredit Tire rescindment retraction",
@@ -139,7 +285,18 @@
       "reference_facts": ["AQ08001 documents aluminum wheels supplied by TREDIT TIRE & WHEEL CO. alongside Pace's April 2008 rescindment request."]
     },
     {
-      "question_id": "TEST-10",
+      "question_id": "TEST-17",
+      "split": "held_out_test",
+      "query_category": "missing_or_contradictory_evidence",
+      "question_text": "Ford upper oil pan leak dealership warning vs active NHTSA safety recall evidence",
+      "required_filters": {},
+      "expected_record_ids": ["2052319"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"2052319": 2},
+      "reference_facts": ["Complaint 2052319 mentions dealership upper oil pan leak warning without a matching recall campaign in the curated corpus."]
+    },
+    {
+      "question_id": "TEST-18",
       "split": "held_out_test",
       "query_category": "insufficient_evidence_abstention",
       "question_text": "Internal factory 30-day CAPA verification effectiveness audit for Kia Carnival 23V236000",

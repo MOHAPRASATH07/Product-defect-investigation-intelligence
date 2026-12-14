@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
+import platform
 import statistics
+import subprocess
 import time
 import uuid
 from pathlib import Path
@@ -146,6 +149,47 @@ def _evaluate_rankings(
     return metrics, p50, p95
 
 
+def _compute_repro_meta(
+    db: Session,
+    *,
+    organization_id: uuid.UUID,
+    gt_path: Path,
+) -> dict[str, Any]:
+    rows = db.execute(
+        select(EvidenceItem.evidence_code, EvidenceItem.source_type, EvidenceItem.source_id)
+        .where(EvidenceItem.organization_id == organization_id)
+        .order_by(EvidenceItem.evidence_code.asc())
+    ).all()
+    corpus_hasher = hashlib.sha256()
+    for code, stype, sid in rows:
+        corpus_hasher.update(f"{code}|{stype}|{sid}\n".encode())
+    gt_hash = hashlib.sha256(gt_path.read_bytes()).hexdigest()[:16]
+
+    git_sha = "unknown"
+    try:
+        res = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"],
+            capture_output=True,
+            text=True,
+            timeout=2,
+            check=False,
+        )
+        if res.returncode == 0 and res.stdout.strip():
+            git_sha = res.stdout.strip()
+    except Exception:
+        pass
+
+    return {
+        "git_commit": git_sha,
+        "python_version": platform.python_version(),
+        "corpus_evidence_items": len(rows),
+        "corpus_sha256_prefix": corpus_hasher.hexdigest()[:16],
+        "ground_truth_sha256_prefix": gt_hash,
+        "rerank_pool_size": 12,
+        "deterministic_seed": 42,
+    }
+
+
 def run_retrieval_benchmarks(
     db: Session,
     *,
@@ -163,9 +207,9 @@ def run_retrieval_benchmarks(
         for q in raw_gt["questions"]
         if payload.split == "all" or q.get("split") == payload.split
     ]
+    repro_meta = _compute_repro_meta(db, organization_id=organization_id, gt_path=gt_path)
 
     recorded_runs: list[RetrievalEvaluationResponse] = []
-    e5_per_q_candidates: list[tuple[list[SearchResultItem], float]] = []
 
     for exp_code, mode in EXPERIMENTS:
         per_q: list[tuple[list[SearchResultItem], float]] = []
@@ -178,7 +222,7 @@ def run_retrieval_benchmarks(
                 organization_id=organization_id,
                 query=q_obj["question_text"],
                 mode=mode,
-                top_k=20 if exp_code == "E5" else payload.top_k,
+                top_k=payload.top_k,
                 filters=SearchFilters(**flt_dict),
                 include_graph_paths=True,
                 embedding_provider_override=embedding_provider_override,
@@ -187,8 +231,6 @@ def run_retrieval_benchmarks(
             per_q.append((resp.results, resp.latency_ms))
             embed_model_used = resp.embedding_model or embed_model_used
             rerank_model_used = resp.reranker_model or rerank_model_used
-        if exp_code == "E5":
-            e5_per_q_candidates = per_q
 
         metrics, p50, p95 = _evaluate_rankings(questions, per_q, top_k=payload.top_k)
         row = RetrievalEvaluation(
@@ -201,6 +243,7 @@ def run_retrieval_benchmarks(
                 "top_k": payload.top_k,
                 "embedding_model": embed_model_used,
                 "reranker_model": rerank_model_used,
+                **repro_meta,
             },
             metrics_json=metrics,
             latency_ms_p50=p50,
@@ -211,23 +254,34 @@ def run_retrieval_benchmarks(
         db.flush()
         recorded_runs.append(RetrievalEvaluationResponse.model_validate(row, from_attributes=True))
 
-    if payload.include_colbert and e5_per_q_candidates:
+    if payload.include_colbert and questions:
         try:
             colbert = get_colbert_provider()
             col_per_q: list[tuple[list[SearchResultItem], float]] = []
-            for q_obj, (cand_items, base_ms) in zip(questions, e5_per_q_candidates, strict=True):
+            for q_obj in questions:
+                flt_dict = q_obj.get("required_filters") or {}
+                base_resp = search_organization_evidence(
+                    db,
+                    organization_id=organization_id,
+                    query=q_obj["question_text"],
+                    mode="hybrid_graph",
+                    top_k=12,
+                    filters=SearchFilters(**flt_dict),
+                    include_graph_paths=True,
+                    embedding_provider_override=embedding_provider_override,
+                )
                 t0 = time.perf_counter()
-                if not cand_items:
-                    col_per_q.append(([], base_ms))
+                if not base_resp.results:
+                    col_per_q.append(([], base_resp.latency_ms))
                     continue
-                passages = [it.snippet for it in cand_items[:15]]
+                passages = [it.snippet for it in base_resp.results[:12]]
                 maxsim_scores = colbert.score_query_passages(q_obj["question_text"], passages)
                 rescored = sorted(
-                    zip(cand_items[:15], maxsim_scores, strict=True),
+                    zip(base_resp.results[:12], maxsim_scores, strict=True),
                     key=lambda pair: pair[1],
                     reverse=True,
                 )
-                elapsed_ms = round(base_ms + (time.perf_counter() - t0) * 1000.0, 2)
+                elapsed_ms = round(base_resp.latency_ms + (time.perf_counter() - t0) * 1000.0, 2)
                 col_per_q.append(([it for it, _ in rescored[: payload.top_k]], elapsed_ms))
 
             metrics_col, p50_col, p95_col = _evaluate_rankings(
@@ -242,6 +296,7 @@ def run_retrieval_benchmarks(
                     "mode": "hybrid_graph_colbert_rerank",
                     "top_k": payload.top_k,
                     "colbert_model": colbert.model_name,
+                    **repro_meta,
                 },
                 metrics_json=metrics_col,
                 latency_ms_p50=p50_col,

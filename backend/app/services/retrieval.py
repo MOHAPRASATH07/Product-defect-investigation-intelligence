@@ -854,8 +854,8 @@ def search_organization_evidence(
         )
 
     ranked_ids = [eid for eid, _ in sorted(fused.items(), key=lambda kv: kv[1], reverse=True)]
-    pool_size = 25 if mode == "hybrid_graph_rerank" else top_k
-    candidate_ids = ranked_ids[:pool_size]
+    fetch_cap = 40 if mode in {"hybrid", "hybrid_graph", "hybrid_graph_rerank"} else top_k
+    candidate_ids = ranked_ids[:fetch_cap]
 
     if not candidate_ids:
         elapsed = round((time.perf_counter() - t0) * 1000.0, 2)
@@ -881,26 +881,45 @@ def search_organization_evidence(
     )
     items_by_id = {it.id: it for it in items_orm}
 
+    # Prevent duplicate FLAT_RCL/FLAT_INV quality_record trim rows of the same CAMPNO
+    # from crowding out Investigations, RecallCampaigns, and graph-linked Part 573 PDFs.
+    if mode in {"hybrid", "hybrid_graph", "hybrid_graph_rerank"}:
+        diverse_primary: list[uuid.UUID] = []
+        overflow_dupes: list[uuid.UUID] = []
+        seen_qr_camp: set[str] = set()
+        for eid in candidate_ids:
+            it = items_by_id.get(eid)
+            if not it:
+                continue
+            if it.source_type == "quality_record" and it.campno:
+                if it.campno in seen_qr_camp:
+                    overflow_dupes.append(eid)
+                    continue
+                seen_qr_camp.add(it.campno)
+            diverse_primary.append(eid)
+        candidate_ids = diverse_primary + overflow_dupes
+
     if mode == "hybrid_graph_rerank" and items_orm:
+        rerank_pool = candidate_ids[:12]
         reranker = get_reranker_provider(reranker_provider_override)
         rerank_model = reranker.model_name
-        passages = [items_by_id[eid].content[:1400] for eid in candidate_ids if eid in items_by_id]
+        passages = [items_by_id[eid].content[:1400] for eid in rerank_pool if eid in items_by_id]
         raw_logits = reranker.score_pairs(query, passages)
         if raw_logits:
             lo = min(raw_logits)
             hi = max(raw_logits)
             span = (hi - lo) if hi > lo else 1.0
             for eid, logit in zip(
-                [e for e in candidate_ids if e in items_by_id], raw_logits, strict=True
+                [e for e in rerank_pool if e in items_by_id], raw_logits, strict=True
             ):
                 norm_ce = (logit - lo) / span
                 exact_bonus = 0.25 if eid in exact_scores else 0.0
-                graph_bonus = 0.08 if eid in graph_paths_map else 0.0
-                fused[eid] = round(0.75 * norm_ce + exact_bonus + graph_bonus + fused[eid], 6)
-        ranked_ids = [
-            eid for eid in candidate_ids if eid in items_by_id
-        ]
+                graph_bonus = 0.22 if eid in graph_paths_map else 0.0
+                fused[eid] = round(0.65 * norm_ce + exact_bonus + graph_bonus + fused[eid], 6)
+        ranked_ids = [eid for eid in rerank_pool if eid in items_by_id]
         ranked_ids.sort(key=lambda eid: fused[eid], reverse=True)
+    else:
+        ranked_ids = [eid for eid in candidate_ids if eid in items_by_id]
 
     final_ids = ranked_ids[:top_k]
     results: list[SearchResultItem] = []
