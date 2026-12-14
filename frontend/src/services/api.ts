@@ -752,4 +752,73 @@ export function addActionRecurrence(
   );
 }
 
+export function listGraphAnchors(
+  token: string,
+  organizationId: string
+): Promise<import("../types/api").GraphAnchorsResponse> {
+  return request<import("../types/api").GraphAnchorsResponse>("/graph/anchors", {
+    token,
+    organizationId,
+  });
+}
+
+export function getGraphNeighborhood(
+  token: string,
+  organizationId: string,
+  entityType: string,
+  entityId: string,
+  opts?: {
+    depth?: 1 | 2;
+    maxNodes?: number;
+    relationshipTypes?: string[];
+    includeCandidates?: boolean;
+  }
+): Promise<import("../types/api").GraphNeighborhoodResponse> {
+  const params = new URLSearchParams();
+  if (opts?.depth !== undefined) params.set("depth", String(opts.depth));
+  if (opts?.maxNodes !== undefined) params.set("max_nodes", String(opts.maxNodes));
+  if (opts?.includeCandidates !== undefined) {
+    params.set("include_candidates", String(opts.includeCandidates));
+  }
+  if (opts?.relationshipTypes) {
+    for (const rel of opts.relationshipTypes) {
+      params.append("relationship_types", rel);
+    }
+  }
+  const qs = params.toString() ? `?${params.toString()}` : "";
+  return request<import("../types/api").GraphNeighborhoodResponse>(
+    `/graph/${encodeURIComponent(entityType)}/${encodeURIComponent(entityId)}${qs}`,
+    { token, organizationId }
+  );
+}
+
+export function rebuildOrganizationGraph(
+  token: string,
+  organizationId: string
+): Promise<import("../types/api").GraphRebuildResponse> {
+  return request<import("../types/api").GraphRebuildResponse>("/graph/rebuild", {
+    method: "POST",
+    token,
+    organizationId,
+  });
+}
+
+export function confirmGraphEdge(
+  token: string,
+  organizationId: string,
+  edgeId: string,
+  payload: { decision: "human_confirmed" | "rejected"; review_notes?: string }
+): Promise<import("../types/api").GraphEdgeResponse> {
+  return request<import("../types/api").GraphEdgeResponse>(
+    `/graph/edges/${encodeURIComponent(edgeId)}/confirm`,
+    {
+      method: "POST",
+      token,
+      organizationId,
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+
 

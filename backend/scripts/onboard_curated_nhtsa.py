@@ -43,6 +43,7 @@ from app.models.organization import Organization  # noqa: E402
 from app.models.user import User  # noqa: E402
 from app.schemas.mapping import ColumnMappingDecision, ConfirmBatchMappingRequest  # noqa: E402
 from app.schemas.validation import ApproveImportBatchRequest  # noqa: E402
+from app.services.graph import rebuild_organization_graph  # noqa: E402
 from app.services.inspection import inspect_import_batch  # noqa: E402
 from app.services.investigations import (  # noqa: E402
     extract_candidate_suppliers_from_sources,
@@ -438,6 +439,7 @@ def _reset_demo_org() -> None:
             {"oid": str(DEMO_ORG_ID)},
         )
         for tbl in (
+            "graph_edges",
             "recurrence_events",
             "verifications",
             "corrective_actions",
@@ -519,6 +521,7 @@ async def main() -> None:
         )
         res_investigations = sync_nhtsa_investigations_from_records(db, organization_id=org.id)
         res_suppliers = extract_candidate_suppliers_from_sources(db, organization_id=org.id)
+        res_graph = rebuild_organization_graph(db, organization_id=org.id)
         db.commit()
 
     print(
@@ -534,6 +537,7 @@ async def main() -> None:
                     "created_count": len(res_suppliers),
                     "names": [s.name for s in res_suppliers],
                 },
+                "evidence_graph": res_graph.model_dump(),
             },
             indent=2,
         )

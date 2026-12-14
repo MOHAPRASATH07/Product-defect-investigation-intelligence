@@ -1,6 +1,7 @@
 from app.models.audit_event import AuditEvent
 from app.models.document import Document
 from app.models.document_page import DocumentPage
+from app.models.graph import GraphEdge
 from app.models.import_batch import ImportBatch, ImportFile, ProcessingJob
 from app.models.imported_records import (
     Component,
@@ -33,6 +34,7 @@ __all__ = [
     "CorrectiveAction",
     "Document",
     "DocumentPage",
+    "GraphEdge",
     "ImportBatch",
     "ImportFile",
     "Investigation",

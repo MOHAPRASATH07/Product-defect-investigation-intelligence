@@ -1,6 +1,7 @@
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { AuditHistoryPage } from "./features/audit/AuditHistoryPage";
 import { AuthScreen } from "./features/auth/AuthScreen";
+import { EvidenceGraphPage } from "./features/graph/EvidenceGraphPage";
 import { TeamSettingsPage } from "./features/admin/TeamSettingsPage";
 import { InvestigationsPage } from "./features/investigations/InvestigationsPage";
 import { UploadPage } from "./features/onboarding/UploadPage";
@@ -8,7 +9,14 @@ import { QualityRecordsPage } from "./features/records/QualityRecordsPage";
 import { createOrganization, fetchHealth, fetchMe } from "./services/api";
 import type { AuthTokenResponse, HealthStatus, MembershipSummary, UserSummary } from "./types/api";
 
-type ActiveTab = "records" | "investigations" | "onboarding" | "team" | "audit" | "foundation";
+type ActiveTab =
+  | "records"
+  | "investigations"
+  | "graph"
+  | "onboarding"
+  | "team"
+  | "audit"
+  | "foundation";
 
 export function App() {
   const [token, setToken] = useState<string | null>(() => localStorage.getItem("sqip_token"));
@@ -219,6 +227,20 @@ export function App() {
                 <li>
                   <button
                     type="button"
+                    onClick={() => setActiveTab("graph")}
+                    aria-current={activeTab === "graph" ? "page" : undefined}
+                    className={`w-full text-left rounded px-3 py-2 text-sm font-medium ${
+                      activeTab === "graph"
+                        ? "bg-slate-900 text-white"
+                        : "text-slate-700 hover:bg-slate-100"
+                    }`}
+                  >
+                    Evidence Graph
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
                     onClick={() => setActiveTab("onboarding")}
                     aria-current={activeTab === "onboarding" ? "page" : undefined}
                     className={`w-full text-left rounded px-3 py-2 text-sm font-medium ${
@@ -389,6 +411,12 @@ export function App() {
             />
           ) : activeTab === "investigations" ? (
             <InvestigationsPage
+              token={token}
+              organizationId={activeMembership.organization_id}
+              currentUserRole={activeMembership.role}
+            />
+          ) : activeTab === "graph" ? (
+            <EvidenceGraphPage
               token={token}
               organizationId={activeMembership.organization_id}
               currentUserRole={activeMembership.role}

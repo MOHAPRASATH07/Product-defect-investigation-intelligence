@@ -495,6 +495,74 @@ export interface QualityRecordDetail {
   updated_at: string;
 }
 
+export interface GraphNodeResponse {
+  node_key: string;
+  entity_type: string;
+  entity_id: string;
+  label: string;
+  subtitle: string | null;
+  verification_status: string;
+  is_anchor: boolean;
+  hop_distance: number;
+  metadata: Record<string, string | number | boolean | null>;
+}
+
+export interface GraphEdgeResponse {
+  id: string;
+  source_type: string;
+  source_id: string;
+  source_label: string | null;
+  relationship_type: string;
+  target_type: string;
+  target_id: string;
+  target_label: string | null;
+  source_field: string;
+  source_url_or_file: string | null;
+  verification_status: string;
+  verification_rule: string;
+  is_causal: boolean;
+  human_reviewed: boolean;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  review_notes: string | null;
+  evidence_excerpt: string | null;
+  provenance_id: string | null;
+  created_method: string;
+  created_at: string;
+}
+
+export interface GraphNeighborhoodResponse {
+  anchor: GraphNodeResponse;
+  depth: number;
+  max_nodes: number;
+  truncated: boolean;
+  nodes: GraphNodeResponse[];
+  edges: GraphEdgeResponse[];
+  edge_counts_by_type: Record<string, number>;
+}
+
+export interface GraphAnchorSummary {
+  entity_type: string;
+  entity_id: string;
+  label: string;
+  subtitle: string | null;
+  verification_status: string;
+}
+
+export interface GraphAnchorsResponse {
+  total_edges: number;
+  edge_counts_by_type: Record<string, number>;
+  anchors: GraphAnchorSummary[];
+}
+
+export interface GraphRebuildResponse {
+  edges_created: number;
+  edges_updated: number;
+  total_edges: number;
+  edge_counts_by_type: Record<string, number>;
+}
+
+
 export interface RecallCampaignSummary {
   id: string;
   campno: string;
@@ -648,4 +716,72 @@ export interface InvestigationDetail {
   created_at: string;
   updated_at: string;
 }
+
+export interface GraphNodeResponse {
+  node_key: string;
+  entity_type: string;
+  entity_id: string;
+  label: string;
+  subtitle: string | null;
+  verification_status: string;
+  is_anchor: boolean;
+  hop_distance: number;
+  metadata: Record<string, string | number | boolean | null>;
+}
+
+export interface GraphEdgeResponse {
+  id: string;
+  source_type: string;
+  source_id: string;
+  source_label: string | null;
+  relationship_type: string;
+  target_type: string;
+  target_id: string;
+  target_label: string | null;
+  source_field: string;
+  source_url_or_file: string | null;
+  verification_status: string;
+  verification_rule: string;
+  is_causal: boolean;
+  human_reviewed: boolean;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  review_notes: string | null;
+  evidence_excerpt: string | null;
+  provenance_id: string | null;
+  created_method: string;
+  created_at: string;
+}
+
+export interface GraphNeighborhoodResponse {
+  anchor: GraphNodeResponse;
+  depth: number;
+  max_nodes: number;
+  truncated: boolean;
+  nodes: GraphNodeResponse[];
+  edges: GraphEdgeResponse[];
+  edge_counts_by_type: Record<string, number>;
+}
+
+export interface GraphAnchorSummary {
+  entity_type: string;
+  entity_id: string;
+  label: string;
+  subtitle: string | null;
+  verification_status: string;
+}
+
+export interface GraphAnchorsResponse {
+  total_edges: number;
+  edge_counts_by_type: Record<string, number>;
+  anchors: GraphAnchorSummary[];
+}
+
+export interface GraphRebuildResponse {
+  edges_created: number;
+  edges_updated: number;
+  total_edges: number;
+  edge_counts_by_type: Record<string, number>;
+}
+
 

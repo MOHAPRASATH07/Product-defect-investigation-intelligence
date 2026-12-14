@@ -199,8 +199,10 @@ def sync_nhtsa_investigations_from_records(
 
     grouped: dict[str, list[tuple[QualityRecord, SourceProvenance]]] = {}
     for qr, prov in inv_records:
-        if qr.external_reference:
-            grouped.setdefault(qr.external_reference, []).append((qr, prov))
+        raw_action = str((prov.raw_payload or {}).get("NHTSA_ACTION_NUMBER") or "").strip()
+        group_key = raw_action or qr.external_reference
+        if group_key:
+            grouped.setdefault(group_key, []).append((qr, prov))
 
     created_count = 0
     for ext_ref, pairs in grouped.items():
@@ -255,6 +257,26 @@ def sync_nhtsa_investigations_from_records(
         }
         for qr, _ in pairs:
             if qr.id not in existing_links:
+                # Reassign any prior M4 CAMPNO-keyed nhtsa_investigation link if key evolved
+                prior_links = (
+                    db.execute(
+                        select(InvestigationRecord)
+                        .join(
+                            Investigation,
+                            Investigation.id == InvestigationRecord.investigation_id,
+                        )
+                        .where(
+                            InvestigationRecord.organization_id == organization_id,
+                            InvestigationRecord.quality_record_id == qr.id,
+                            Investigation.source_type == "nhtsa_investigation",
+                            Investigation.id != inv.id,
+                        )
+                    )
+                    .scalars()
+                    .all()
+                )
+                for old_link in prior_links:
+                    db.delete(old_link)
                 db.add(
                     InvestigationRecord(
                         organization_id=organization_id,
@@ -263,6 +285,38 @@ def sync_nhtsa_investigations_from_records(
                     )
                 )
                 existing_links.add(qr.id)
+
+    db.flush()
+
+    # Prune empty un-annotated nhtsa_investigation shells orphaned after action-ID grouping
+    nhtsa_invs = (
+        db.execute(
+            select(Investigation).where(
+                Investigation.organization_id == organization_id,
+                Investigation.source_type == "nhtsa_investigation",
+            )
+        )
+        .scalars()
+        .all()
+    )
+    for cand_inv in nhtsa_invs:
+        if cand_inv.external_reference in grouped:
+            continue
+        has_recs = db.execute(
+            select(InvestigationRecord.quality_record_id).where(
+                InvestigationRecord.investigation_id == cand_inv.id
+            )
+        ).first()
+        has_hyps = db.execute(
+            select(RootCauseHypothesis.id).where(
+                RootCauseHypothesis.investigation_id == cand_inv.id
+            )
+        ).first()
+        has_acts = db.execute(
+            select(CorrectiveAction.id).where(CorrectiveAction.investigation_id == cand_inv.id)
+        ).first()
+        if not has_recs and not has_hyps and not has_acts:
+            db.delete(cand_inv)
 
     db.flush()
     return created_count
