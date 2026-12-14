@@ -1,0 +1,146 @@
+{
+  "organization_id": "92993e6f-a1b7-5b8d-a791-d3d3e64d4d2c",
+  "split": "held_out_test",
+  "top_k": 5,
+  "runs": [
+    {
+      "experiment_code": "E1",
+      "run_name": "NHTSA Held-Out Benchmark [E1:exact]",
+      "config": {
+        "mode": "exact",
+        "top_k": 5,
+        "embedding_model": null,
+        "reranker_model": null
+      },
+      "metrics": {
+        "questions_evaluated": 10,
+        "precision_at_k": 0.44,
+        "recall_at_k": 0.475,
+        "mrr": 0.6,
+        "ndcg_at_k": 0.3996,
+        "graph_evidence_recall": 0.375
+      },
+      "latency_ms_p50": 34.19,
+      "latency_ms_p95": 72.4
+    },
+    {
+      "experiment_code": "E2",
+      "run_name": "NHTSA Held-Out Benchmark [E2:keyword]",
+      "config": {
+        "mode": "keyword",
+        "top_k": 5,
+        "embedding_model": null,
+        "reranker_model": null
+      },
+      "metrics": {
+        "questions_evaluated": 10,
+        "precision_at_k": 0.64,
+        "recall_at_k": 0.4833,
+        "mrr": 0.675,
+        "ndcg_at_k": 0.4535,
+        "graph_evidence_recall": 0.75
+      },
+      "latency_ms_p50": 36.67,
+      "latency_ms_p95": 43.41
+    },
+    {
+      "experiment_code": "E3",
+      "run_name": "NHTSA Held-Out Benchmark [E3:dense]",
+      "config": {
+        "mode": "dense",
+        "top_k": 5,
+        "embedding_model": "BAAI/bge-small-en-v1.5",
+        "reranker_model": null
+      },
+      "metrics": {
+        "questions_evaluated": 10,
+        "precision_at_k": 0.66,
+        "recall_at_k": 0.75,
+        "mrr": 0.9,
+        "ndcg_at_k": 0.616,
+        "graph_evidence_recall": 0.75
+      },
+      "latency_ms_p50": 56.87,
+      "latency_ms_p95": 846.49
+    },
+    {
+      "experiment_code": "E4",
+      "run_name": "NHTSA Held-Out Benchmark [E4:hybrid]",
+      "config": {
+        "mode": "hybrid",
+        "top_k": 5,
+        "embedding_model": "BAAI/bge-small-en-v1.5",
+        "reranker_model": null
+      },
+      "metrics": {
+        "questions_evaluated": 10,
+        "precision_at_k": 0.64,
+        "recall_at_k": 0.5833,
+        "mrr": 0.7333,
+        "ndcg_at_k": 0.521,
+        "graph_evidence_recall": 0.75
+      },
+      "latency_ms_p50": 75.02,
+      "latency_ms_p95": 87.06
+    },
+    {
+      "experiment_code": "E5",
+      "run_name": "NHTSA Held-Out Benchmark [E5:hybrid_graph]",
+      "config": {
+        "mode": "hybrid_graph",
+        "top_k": 5,
+        "embedding_model": "BAAI/bge-small-en-v1.5",
+        "reranker_model": null
+      },
+      "metrics": {
+        "questions_evaluated": 10,
+        "precision_at_k": 0.64,
+        "recall_at_k": 0.6333,
+        "mrr": 0.7333,
+        "ndcg_at_k": 0.5574,
+        "graph_evidence_recall": 1.0
+      },
+      "latency_ms_p50": 76.52,
+      "latency_ms_p95": 107.87
+    },
+    {
+      "experiment_code": "E6",
+      "run_name": "NHTSA Held-Out Benchmark [E6:hybrid_graph_rerank]",
+      "config": {
+        "mode": "hybrid_graph_rerank",
+        "top_k": 5,
+        "embedding_model": "BAAI/bge-small-en-v1.5",
+        "reranker_model": "Xenova/ms-marco-MiniLM-L-6-v2"
+      },
+      "metrics": {
+        "questions_evaluated": 10,
+        "precision_at_k": 0.82,
+        "recall_at_k": 0.69,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.7039,
+        "graph_evidence_recall": 0.75
+      },
+      "latency_ms_p50": 1561.26,
+      "latency_ms_p95": 1859.67
+    },
+    {
+      "experiment_code": "E_COLBERT",
+      "run_name": "NHTSA Held-Out Benchmark [E_COLBERT:late_interaction]",
+      "config": {
+        "mode": "hybrid_graph_colbert_rerank",
+        "top_k": 5,
+        "colbert_model": "answerdotai/answerai-colbert-small-v1"
+      },
+      "metrics": {
+        "questions_evaluated": 10,
+        "precision_at_k": 0.68,
+        "recall_at_k": 0.475,
+        "mrr": 0.9,
+        "ndcg_at_k": 0.5106,
+        "graph_evidence_recall": 0.375
+      },
+      "latency_ms_p50": 384.7,
+      "latency_ms_p95": 423.46
+    }
+  ]
+}

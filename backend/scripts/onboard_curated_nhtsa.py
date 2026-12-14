@@ -50,6 +50,7 @@ from app.services.investigations import (  # noqa: E402
     sync_nhtsa_investigations_from_records,
 )
 from app.services.mapping import confirm_batch_mapping, suggest_mappings_for_batch  # noqa: E402
+from app.services.retrieval import index_organization_corpus  # noqa: E402
 from app.services.uploads import store_validated_upload  # noqa: E402
 from app.services.validation import approve_import_batch, validate_import_batch  # noqa: E402
 from scripts.phase0_audit import DATASETS  # noqa: E402
@@ -439,6 +440,10 @@ def _reset_demo_org() -> None:
             {"oid": str(DEMO_ORG_ID)},
         )
         for tbl in (
+            "retrieval_evaluations",
+            "document_embeddings",
+            "document_chunks",
+            "evidence_items",
             "graph_edges",
             "recurrence_events",
             "verifications",
@@ -522,6 +527,7 @@ async def main() -> None:
         res_investigations = sync_nhtsa_investigations_from_records(db, organization_id=org.id)
         res_suppliers = extract_candidate_suppliers_from_sources(db, organization_id=org.id)
         res_graph = rebuild_organization_graph(db, organization_id=org.id)
+        res_index = index_organization_corpus(db, organization_id=org.id)
         db.commit()
 
     print(
@@ -538,6 +544,7 @@ async def main() -> None:
                     "names": [s.name for s in res_suppliers],
                 },
                 "evidence_graph": res_graph.model_dump(),
+                "retrieval_index": res_index.model_dump(),
             },
             indent=2,
         )

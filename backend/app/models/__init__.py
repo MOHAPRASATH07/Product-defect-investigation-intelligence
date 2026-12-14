@@ -24,6 +24,12 @@ from app.models.investigation import (
 from app.models.mapping_template import MappingTemplate
 from app.models.membership import Membership
 from app.models.organization import Organization
+from app.models.retrieval import (
+    DocumentChunk,
+    DocumentEmbedding,
+    EvidenceItem,
+    RetrievalEvaluation,
+)
 from app.models.user import User
 from app.models.validation_issue import ValidationIssue
 from app.models.workflow_template import WorkflowTemplate
@@ -33,7 +39,10 @@ __all__ = [
     "Component",
     "CorrectiveAction",
     "Document",
+    "DocumentChunk",
+    "DocumentEmbedding",
     "DocumentPage",
+    "EvidenceItem",
     "GraphEdge",
     "ImportBatch",
     "ImportFile",
@@ -49,6 +58,7 @@ __all__ = [
     "RecallCampaign",
     "RecallRemedy",
     "RecurrenceEvent",
+    "RetrievalEvaluation",
     "RootCauseHypothesis",
     "SourceProvenance",
     "Supplier",

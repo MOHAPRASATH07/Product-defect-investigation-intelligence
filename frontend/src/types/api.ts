@@ -495,74 +495,6 @@ export interface QualityRecordDetail {
   updated_at: string;
 }
 
-export interface GraphNodeResponse {
-  node_key: string;
-  entity_type: string;
-  entity_id: string;
-  label: string;
-  subtitle: string | null;
-  verification_status: string;
-  is_anchor: boolean;
-  hop_distance: number;
-  metadata: Record<string, string | number | boolean | null>;
-}
-
-export interface GraphEdgeResponse {
-  id: string;
-  source_type: string;
-  source_id: string;
-  source_label: string | null;
-  relationship_type: string;
-  target_type: string;
-  target_id: string;
-  target_label: string | null;
-  source_field: string;
-  source_url_or_file: string | null;
-  verification_status: string;
-  verification_rule: string;
-  is_causal: boolean;
-  human_reviewed: boolean;
-  reviewed_by: string | null;
-  reviewed_at: string | null;
-  review_notes: string | null;
-  evidence_excerpt: string | null;
-  provenance_id: string | null;
-  created_method: string;
-  created_at: string;
-}
-
-export interface GraphNeighborhoodResponse {
-  anchor: GraphNodeResponse;
-  depth: number;
-  max_nodes: number;
-  truncated: boolean;
-  nodes: GraphNodeResponse[];
-  edges: GraphEdgeResponse[];
-  edge_counts_by_type: Record<string, number>;
-}
-
-export interface GraphAnchorSummary {
-  entity_type: string;
-  entity_id: string;
-  label: string;
-  subtitle: string | null;
-  verification_status: string;
-}
-
-export interface GraphAnchorsResponse {
-  total_edges: number;
-  edge_counts_by_type: Record<string, number>;
-  anchors: GraphAnchorSummary[];
-}
-
-export interface GraphRebuildResponse {
-  edges_created: number;
-  edges_updated: number;
-  total_edges: number;
-  edge_counts_by_type: Record<string, number>;
-}
-
-
 export interface RecallCampaignSummary {
   id: string;
   campno: string;
@@ -783,5 +715,84 @@ export interface GraphRebuildResponse {
   total_edges: number;
   edge_counts_by_type: Record<string, number>;
 }
+
+export type SearchMode =
+  | "exact"
+  | "keyword"
+  | "dense"
+  | "hybrid"
+  | "hybrid_graph"
+  | "hybrid_graph_rerank";
+
+export interface SearchGraphPath {
+  source_label: string | null;
+  relationship_type: string;
+  target_label: string | null;
+  verification_status: string;
+  is_causal: boolean;
+  evidence_excerpt: string | null;
+}
+
+export interface SearchResultItem {
+  evidence_item_id: string;
+  evidence_code: string;
+  source_type: string;
+  source_id: string;
+  document_id: string | null;
+  page_number: number | null;
+  source_row: number | null;
+  external_reference: string | null;
+  campno: string | null;
+  manufacturer_name: string | null;
+  part_number: string | null;
+  component_name: string | null;
+  incident_date: string | null;
+  score: number;
+  match_signals: string[];
+  snippet: string;
+  graph_paths: SearchGraphPath[];
+  metadata: Record<string, unknown>;
+}
+
+export interface SearchResponse {
+  query: string;
+  mode: SearchMode;
+  latency_ms: number;
+  embedding_model: string | null;
+  reranker_model: string | null;
+  total_candidates_considered: number;
+  results: SearchResultItem[];
+}
+
+export interface IndexCorpusResponse {
+  evidence_items_created: number;
+  evidence_items_updated: number;
+  chunks_created: number;
+  embeddings_created: number;
+  embedding_model: string;
+  total_evidence_items: number;
+  total_chunks: number;
+  total_embeddings: number;
+}
+
+export interface RetrievalEvaluationResponse {
+  id: string;
+  organization_id: string;
+  run_name: string;
+  experiment_code: string;
+  split: string;
+  config_json: Record<string, unknown>;
+  metrics_json: Record<string, unknown>;
+  latency_ms_p50: number;
+  latency_ms_p95: number;
+  created_at: string;
+}
+
+export interface EvaluationDashboardResponse {
+  total_runs: number;
+  corpus_stats: Record<string, number>;
+  runs: RetrievalEvaluationResponse[];
+}
+
 
 

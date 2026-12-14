@@ -6,6 +6,7 @@ import { TeamSettingsPage } from "./features/admin/TeamSettingsPage";
 import { InvestigationsPage } from "./features/investigations/InvestigationsPage";
 import { UploadPage } from "./features/onboarding/UploadPage";
 import { QualityRecordsPage } from "./features/records/QualityRecordsPage";
+import { HistoricalSearchPage } from "./features/search/HistoricalSearchPage";
 import { createOrganization, fetchHealth, fetchMe } from "./services/api";
 import type { AuthTokenResponse, HealthStatus, MembershipSummary, UserSummary } from "./types/api";
 
@@ -13,6 +14,7 @@ type ActiveTab =
   | "records"
   | "investigations"
   | "graph"
+  | "search"
   | "onboarding"
   | "team"
   | "audit"
@@ -241,6 +243,20 @@ export function App() {
                 <li>
                   <button
                     type="button"
+                    onClick={() => setActiveTab("search")}
+                    aria-current={activeTab === "search" ? "page" : undefined}
+                    className={`w-full text-left rounded px-3 py-2 text-sm font-medium ${
+                      activeTab === "search"
+                        ? "bg-slate-900 text-white"
+                        : "text-slate-700 hover:bg-slate-100"
+                    }`}
+                  >
+                    Historical Search
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
                     onClick={() => setActiveTab("onboarding")}
                     aria-current={activeTab === "onboarding" ? "page" : undefined}
                     className={`w-full text-left rounded px-3 py-2 text-sm font-medium ${
@@ -417,6 +433,12 @@ export function App() {
             />
           ) : activeTab === "graph" ? (
             <EvidenceGraphPage
+              token={token}
+              organizationId={activeMembership.organization_id}
+              currentUserRole={activeMembership.role}
+            />
+          ) : activeTab === "search" ? (
+            <HistoricalSearchPage
               token={token}
               organizationId={activeMembership.organization_id}
               currentUserRole={activeMembership.role}

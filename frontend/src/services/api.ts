@@ -820,5 +820,70 @@ export function confirmGraphEdge(
   );
 }
 
+export function indexSearchCorpus(
+  token: string,
+  organizationId: string
+): Promise<import("../types/api").IndexCorpusResponse> {
+  return request<import("../types/api").IndexCorpusResponse>("/search/index", {
+    method: "POST",
+    token,
+    organizationId,
+  });
+}
+
+export function searchEvidence(
+  token: string,
+  organizationId: string,
+  payload: {
+    query: string;
+    mode: import("../types/api").SearchMode;
+    top_k?: number;
+    filters?: {
+      manufacturer?: string;
+      part_number?: string;
+      campno?: string;
+      source_type?: string;
+      date_from?: string;
+      date_to?: string;
+    };
+    include_graph_paths?: boolean;
+  }
+): Promise<import("../types/api").SearchResponse> {
+  return request<import("../types/api").SearchResponse>("/search", {
+    method: "POST",
+    token,
+    organizationId,
+    body: JSON.stringify(payload),
+  });
+}
+
+export function listRetrievalEvaluations(
+  token: string,
+  organizationId: string
+): Promise<import("../types/api").EvaluationDashboardResponse> {
+  return request<import("../types/api").EvaluationDashboardResponse>("/evaluations", {
+    token,
+    organizationId,
+  });
+}
+
+export function runRetrievalBenchmarks(
+  token: string,
+  organizationId: string,
+  payload: {
+    split: "dev_tuning" | "held_out_test" | "all";
+    top_k?: number;
+    include_colbert?: boolean;
+  }
+): Promise<import("../types/api").RetrievalEvaluationResponse[]> {
+  return request<import("../types/api").RetrievalEvaluationResponse[]>("/evaluations/run", {
+    method: "POST",
+    token,
+    organizationId,
+    body: JSON.stringify(payload),
+  });
+}
+
+
 
 

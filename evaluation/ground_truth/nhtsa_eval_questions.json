@@ -1,0 +1,154 @@
+{
+  "dataset_name": "SQIP Curated NHTSA Retrieval Ground Truth",
+  "provenance_policy": "All questions, expected_record_ids, and graded_relevance labels were authored manually from verified public NHTSA records (FLAT_INV, FLAT_RCL_POST_2010, COMPLAINTS_RECEIVED_2025-2026, and 16 Part 573 PDFs) with zero LLM-generated labels and disjoint (CAMPNO, NHTSA_ACTION_NUMBER) dev_tuning vs held_out_test clusters.",
+  "splits": {
+    "dev_tuning_clusters": ["23V210000", "RQ22003", "22V867000", "PE22001", "22V709000", "PE22006", "10V610000"],
+    "held_out_test_clusters": ["23V236000", "PE22004", "23V162000", "RQ22004", "22V796000", "PE21019", "24V031000", "PE23001", "11E015000", "10E057000", "AQ08001", "10V090000", "21V537000", "22V176000"]
+  },
+  "questions": [
+    {
+      "question_id": "DEV-01",
+      "split": "dev_tuning",
+      "query_category": "exact_identifier",
+      "question_text": "Locate NHTSA investigation RQ22003 and recall 23V210000 for part 89880-T4500",
+      "required_filters": {"campno": "23V210000"},
+      "expected_record_ids": ["RQ22003", "23V210000"],
+      "expected_document_filenames": ["23V210000_RCLRPT-23V210-6195.PDF"],
+      "graded_relevance": {"RQ22003": 2, "23V210000": 2, "23V210000_RCLRPT-23V210-6195.PDF": 2, "23V210000_RMISC-23V210-4903.pdf": 1},
+      "reference_facts": ["Hyundai Motor America / Genesis seat belt pretensioner rupture investigated under RQ22003 and recalled under 23V210000."]
+    },
+    {
+      "question_id": "DEV-02",
+      "split": "dev_tuning",
+      "query_category": "technical_terminology",
+      "question_text": "backup camera wiring fatigue inside truck tailgate causing blank display",
+      "required_filters": {},
+      "expected_record_ids": ["PE22001", "22V867000"],
+      "expected_document_filenames": ["22V867000_RCLRPT-22V867-9604.PDF"],
+      "graded_relevance": {"PE22001": 2, "22V867000": 2, "22V867000_RCLRPT-22V867-9604.PDF": 2, "22V867000_RCRIT-22V867-5567.PDF": 1},
+      "reference_facts": ["2017-2019 Honda Ridgeline rearview camera wiring harness breakage under PE22001 / 22V867000."]
+    },
+    {
+      "question_id": "DEV-03",
+      "split": "dev_tuning",
+      "query_category": "missing_or_contradictory_evidence",
+      "question_text": "10V610000 Altec manufacturing begin and end date anomaly",
+      "required_filters": {"campno": "10V610000"},
+      "expected_record_ids": ["10V610000", "81716"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"10V610000": 2, "81716": 2},
+      "reference_facts": ["10V610000 retains raw BGMAN=20040901 > ENDMAN=19970330 flagged as inconsistent_date_range."]
+    },
+    {
+      "question_id": "TEST-01",
+      "split": "held_out_test",
+      "query_category": "exact_identifier",
+      "question_text": "DG9C-2078-A recall campaign 23V162000 front brake hose",
+      "required_filters": {},
+      "expected_record_ids": ["23V162000", "RQ22004"],
+      "expected_document_filenames": ["23V162000_RCLRPT-23V162-3924.PDF"],
+      "graded_relevance": {"23V162000": 2, "RQ22004": 2, "23V162000_RCLRPT-23V162-3924.PDF": 2, "23V162000_RMISC-23V162-7266.pdf": 1},
+      "reference_facts": ["Ford Fusion and Lincoln MKZ front brake jounce hose recall 23V162000 / RQ22004 referencing DG9C-2078-A."]
+    },
+    {
+      "question_id": "TEST-02",
+      "split": "held_out_test",
+      "query_category": "exact_identifier",
+      "question_text": "PE22004 83870-R0004 Kia Carnival",
+      "required_filters": {},
+      "expected_record_ids": ["PE22004", "23V236000"],
+      "expected_document_filenames": ["23V236000_RCLRPT-23V236-7712.PDF"],
+      "graded_relevance": {"PE22004": 2, "23V236000": 2, "23V236000_RCLRPT-23V236-7712.PDF": 2, "23V236000_RMISC-23V236-8289.pdf": 1},
+      "reference_facts": ["PE22004 investigates MY 2022 Kia Carnival power sliding door linked to recall 23V236000."]
+    },
+    {
+      "question_id": "TEST-03",
+      "split": "held_out_test",
+      "query_category": "technical_terminology",
+      "question_text": "motorized minivan side entrance failing to detect obstruction and retract during closure",
+      "required_filters": {},
+      "expected_record_ids": ["PE22004", "23V236000"],
+      "expected_document_filenames": ["23V236000_RCLRPT-23V236-7712.PDF"],
+      "graded_relevance": {"PE22004": 2, "23V236000": 2, "23V236000_RCLRPT-23V236-7712.PDF": 1},
+      "reference_facts": ["Kia Carnival power sliding door auto-reverse failure under PE22004 / 23V236000."]
+    },
+    {
+      "question_id": "TEST-04",
+      "split": "held_out_test",
+      "query_category": "technical_terminology",
+      "question_text": "commercial delivery van unexpectedly rolling away after driver shifts transmission into park due to pawl fatigue",
+      "required_filters": {},
+      "expected_record_ids": ["PE21019", "22V796000"],
+      "expected_document_filenames": ["22V796000_RCLRPT-22V796-1480.PDF"],
+      "graded_relevance": {"PE21019": 2, "22V796000": 2, "22V796000_RCLRPT-22V796-1480.PDF": 2, "22V796000_RMISC-22V796-1578.pdf": 1},
+      "reference_facts": ["Daimler Sprinter parking pawl rollaway investigated under PE21019 and recalled under 22V796000."]
+    },
+    {
+      "question_id": "TEST-05",
+      "split": "held_out_test",
+      "query_category": "technical_terminology",
+      "question_text": "exterior windshield pillar decorative molding flying off vehicle at highway speed",
+      "required_filters": {},
+      "expected_record_ids": ["PE23001", "24V031000"],
+      "expected_document_filenames": ["24V031000_RCLRPT-24V031-8781.PDF"],
+      "graded_relevance": {"PE23001": 2, "24V031000": 2, "24V031000_RCLRPT-24V031-8781.PDF": 1},
+      "reference_facts": ["Ford Explorer A-pillar trim panel detachment under PE23001 and recall 24V031000."]
+    },
+    {
+      "question_id": "TEST-06",
+      "split": "held_out_test",
+      "query_category": "multi_record_investigation",
+      "question_text": "Ford Explorer A-pillar windshield trim clips retention recall remedy and customer complaints",
+      "required_filters": {},
+      "expected_record_ids": ["PE23001", "24V031000", "2052306"],
+      "expected_document_filenames": ["24V031000_RCLRPT-24V031-8781.PDF", "24V031000_RMISC-24V031-1359.pdf"],
+      "graded_relevance": {"PE23001": 2, "24V031000": 2, "2052306": 2, "24V031000_RCLRPT-24V031-8781.PDF": 1},
+      "reference_facts": ["Connects PE23001, recall 24V031000, and 2025-2026 consumer complaint 2052306 on A-pillar trim flying off."]
+    },
+    {
+      "question_id": "TEST-07",
+      "split": "held_out_test",
+      "query_category": "multi_hop_graph_traversal",
+      "question_text": "Meritor rear axle tie rod recall expansion campaign 11E015000 prior campaign",
+      "required_filters": {},
+      "expected_record_ids": ["11E015000", "10E057000"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"11E015000": 2, "10E057000": 2},
+      "reference_facts": ["11E015000 explicitly supersedes / expands earlier ArvinMeritor campaign 10E057000 (10E-057)."]
+    },
+    {
+      "question_id": "TEST-08",
+      "split": "held_out_test",
+      "query_category": "multi_hop_graph_traversal",
+      "question_text": "What official Part 573 filing and chronology describe PE21019 software parameter error in Mercedes Sprinter",
+      "required_filters": {},
+      "expected_record_ids": ["PE21019", "22V796000"],
+      "expected_document_filenames": ["22V796000_RCLRPT-22V796-1480.PDF", "22V796000_RMISC-22V796-1578.pdf"],
+      "graded_relevance": {"PE21019": 2, "22V796000": 2, "22V796000_RCLRPT-22V796-1480.PDF": 2, "22V796000_RMISC-22V796-1578.pdf": 2},
+      "reference_facts": ["Graph path PE21019 --INVESTIGATION_HAS_CAMPAIGN--> 22V796000 --SUPPORTED_BY--> RCLRPT-22V796-1480.PDF & RMISC-22V796-1578.pdf."]
+    },
+    {
+      "question_id": "TEST-09",
+      "split": "held_out_test",
+      "query_category": "missing_or_contradictory_evidence",
+      "question_text": "Pace American AQ08001 aluminum wheels supplied by Tredit Tire rescindment retraction",
+      "required_filters": {},
+      "expected_record_ids": ["AQ08001"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"AQ08001": 2},
+      "reference_facts": ["AQ08001 documents aluminum wheels supplied by TREDIT TIRE & WHEEL CO. alongside Pace's April 2008 rescindment request."]
+    },
+    {
+      "question_id": "TEST-10",
+      "split": "held_out_test",
+      "query_category": "insufficient_evidence_abstention",
+      "question_text": "Internal factory 30-day CAPA verification effectiveness audit for Kia Carnival 23V236000",
+      "required_filters": {},
+      "expected_record_ids": ["23V236000", "PE22004"],
+      "expected_document_filenames": ["23V236000_RCLRPT-23V236-7712.PDF"],
+      "graded_relevance": {"23V236000": 1, "PE22004": 1, "23V236000_RCLRPT-23V236-7712.PDF": 1},
+      "known_limitations": "Public NHTSA records contain the recall remedy and Part 573 notice but contain NO internal factory CAPA effectiveness verification evidence.",
+      "reference_facts": ["System must distinguish public recall remedy from verified internal factory CAPA."]
+    }
+  ]
+}
