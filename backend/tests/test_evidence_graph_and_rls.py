@@ -299,6 +299,19 @@ def test_m5_evidence_graph_provenance_cte_traversal_filters_and_rls(
             e for e in body_pe["edges"] if e["relationship_type"] == "CONFIRMED_AS"
         )
         assert confirmed_edge["is_causal"] is True
+        assert str(confirmed_edge["source_url_or_file"]).startswith("audit_event:")
+        assert confirmed_edge["reviewed_by"] is not None
+        assert confirmed_edge["reviewed_at"] is not None
+
+        # Engineer cannot bypass Manager root-cause approval via /graph/edges/{id}/confirm
+        assert (
+            client.post(
+                f"/api/v1/graph/edges/{confirmed_edge['id']}/confirm",
+                headers={"Authorization": f"Bearer {eng_tok}", "X-Organization-Id": org_a_id},
+                json={"decision": "human_confirmed"},
+            ).status_code
+            == 403
+        )
 
         # Depth > 2 must be rejected (bounded <= 2)
         assert (

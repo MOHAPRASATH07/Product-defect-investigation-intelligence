@@ -11,6 +11,7 @@ from fastapi import HTTPException, status
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
+from app.models.audit_event import AuditEvent
 from app.models.document import Document
 from app.models.graph import GraphEdge
 from app.models.imported_records import (
@@ -95,6 +96,9 @@ def _upsert_edge(
     evidence_excerpt: str | None,
     provenance_id: uuid.UUID | None,
     counts: dict[str, int],
+    reviewed_by: uuid.UUID | None = None,
+    reviewed_at: datetime | None = None,
+    review_notes: str | None = None,
 ) -> None:
     key = (source_type, source_id, relationship_type, target_type, target_id)
     existing = existing_by_triple.get(key)
@@ -114,6 +118,9 @@ def _upsert_edge(
             verification_rule=verification_rule[:300],
             is_causal=is_causal,
             human_reviewed=human_reviewed,
+            reviewed_by=reviewed_by,
+            reviewed_at=reviewed_at,
+            review_notes=review_notes,
             evidence_excerpt=evidence_excerpt,
             provenance_id=provenance_id,
             created_method="deterministic_extraction",
@@ -128,6 +135,7 @@ def _upsert_edge(
         ("source_label", source_label[:255] if source_label else None),
         ("target_label", target_label[:255] if target_label else None),
         ("source_field", source_field[:120]),
+        ("source_url_or_file", source_url_or_file[:500] if source_url_or_file else None),
         ("verification_rule", verification_rule[:300]),
         ("is_causal", is_causal),
     ):
@@ -618,6 +626,35 @@ def rebuild_organization_graph(
             )
 
     # 6. 8D Hypotheses, Root Causes, CAPA Actions, Verifications, & Recurrence Events
+    # Anchor internal 8D edges to immutable audit_event IDs when import provenance is absent
+    audit_by_resource_event: dict[tuple[str, str], uuid.UUID] = {}
+    audit_rows = db.execute(
+        select(AuditEvent.id, AuditEvent.event_type, AuditEvent.details_json)
+        .where(
+            AuditEvent.organization_id == organization_id,
+            AuditEvent.event_type.in_(
+                [
+                    "hypothesis.proposed",
+                    "hypothesis.reviewed",
+                    "action.created",
+                    "action.verified",
+                    "action.recurrence_observed",
+                ]
+            ),
+        )
+        .order_by(AuditEvent.created_at.desc())
+    ).all()
+    for ev_id, ev_type, details in audit_rows:
+        d = details or {}
+        key_id = (
+            d.get("hypothesis_id")
+            or d.get("verification_id")
+            or d.get("recurrence_id")
+            or d.get("action_id")
+        )
+        if key_id and (ev_type, str(key_id)) not in audit_by_resource_event:
+            audit_by_resource_event[(ev_type, str(key_id))] = ev_id
+
     hyps = (
         db.execute(
             select(RootCauseHypothesis).where(
@@ -633,6 +670,18 @@ def rebuild_organization_graph(
         if not inv or hyp.status == "rejected":
             continue
         is_confirmed = hyp.status == "confirmed"
+        audit_id = audit_by_resource_event.get(
+            ("hypothesis.reviewed" if is_confirmed else "hypothesis.proposed", str(hyp.id))
+        )
+        trace_ref = (
+            f"audit_event:{audit_id}"
+            if audit_id
+            else (
+                f"document:{hyp.supporting_document_id}"
+                if hyp.supporting_document_id
+                else f"hypothesis:{hyp.id}"
+            )
+        )
         _upsert_edge(
             db,
             existing_by_triple,
@@ -645,7 +694,7 @@ def rebuild_organization_graph(
             target_id=hyp.id,
             target_label=_excerpt(hyp.description, 80),
             source_field="root_cause_hypotheses",
-            source_url_or_file=None,
+            source_url_or_file=trace_ref,
             verification_status="human_confirmed" if is_confirmed else "candidate",
             verification_rule=(
                 "quality_manager_confirmed_root_cause"
@@ -654,6 +703,9 @@ def rebuild_organization_graph(
             ),
             is_causal=is_confirmed,
             human_reviewed=is_confirmed,
+            reviewed_by=hyp.reviewer_id if is_confirmed else None,
+            reviewed_at=hyp.reviewed_at if is_confirmed else None,
+            review_notes=hyp.review_notes if is_confirmed else None,
             evidence_excerpt=_excerpt(hyp.evidence_summary or hyp.description),
             provenance_id=inv.provenance_id,
             counts=counts,
@@ -670,6 +722,7 @@ def rebuild_organization_graph(
     for act in acts:
         if act.root_cause_id and act.root_cause_id in hyp_map:
             hyp = hyp_map[act.root_cause_id]
+            act_audit_id = audit_by_resource_event.get(("action.created", str(act.id)))
             _upsert_edge(
                 db,
                 existing_by_triple,
@@ -682,7 +735,9 @@ def rebuild_organization_graph(
                 target_id=hyp.id,
                 target_label=_excerpt(hyp.description, 80),
                 source_field="corrective_actions.root_cause_id",
-                source_url_or_file=None,
+                source_url_or_file=(
+                    f"audit_event:{act_audit_id}" if act_audit_id else f"action:{act.id}"
+                ),
                 verification_status=(
                     "human_confirmed"
                     if act.implementation_status == "verified_effective"
@@ -705,6 +760,7 @@ def rebuild_organization_graph(
         act = act_map.get(ver.corrective_action_id)
         if not act:
             continue
+        ver_audit_id = audit_by_resource_event.get(("action.verified", str(ver.id)))
         _upsert_edge(
             db,
             existing_by_triple,
@@ -717,11 +773,15 @@ def rebuild_organization_graph(
             target_id=act.id,
             target_label=_excerpt(act.description, 60),
             source_field="verifications",
-            source_url_or_file=None,
+            source_url_or_file=(
+                f"audit_event:{ver_audit_id}" if ver_audit_id else f"verification:{ver.id}"
+            ),
             verification_status="human_confirmed",
             verification_rule="quality_manager_effectiveness_verification",
             is_causal=False,
             human_reviewed=True,
+            reviewed_by=ver.verified_by,
+            reviewed_at=ver.verified_at,
             evidence_excerpt=_excerpt(ver.evidence_notes or ver.verification_result),
             provenance_id=None,
             counts=counts,
@@ -737,6 +797,7 @@ def rebuild_organization_graph(
     for rec in recs:
         if rec.related_action_id and rec.related_action_id in act_map:
             act = act_map[rec.related_action_id]
+            rec_audit_id = audit_by_resource_event.get(("action.recurrence_observed", str(rec.id)))
             _upsert_edge(
                 db,
                 existing_by_triple,
@@ -749,11 +810,15 @@ def rebuild_organization_graph(
                 target_id=act.id,
                 target_label=_excerpt(act.description, 60),
                 source_field="recurrence_events",
-                source_url_or_file=None,
+                source_url_or_file=(
+                    f"audit_event:{rec_audit_id}" if rec_audit_id else f"recurrence:{rec.id}"
+                ),
                 verification_status="human_confirmed",
                 verification_rule="explicit_recurrence_evidence_after_corrective_action",
                 is_causal=False,
                 human_reviewed=True,
+                reviewed_by=rec.recorded_by,
+                reviewed_at=rec.observed_at,
                 evidence_excerpt=_excerpt(rec.evidence_excerpt),
                 provenance_id=None,
                 counts=counts,
@@ -1223,6 +1288,19 @@ def confirm_graph_edge(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Graph edge not found",
+        )
+    if edge.relationship_type in {"HAS_HYPOTHESIS", "CONFIRMED_AS"}:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=(
+                "Root-cause hypotheses can only be confirmed by a Quality Manager "
+                "via the 8D hypothesis approval endpoint"
+            ),
+        )
+    if edge.verification_status != "candidate":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Only candidate graph edges can be confirmed or rejected",
         )
 
     edge.verification_status = payload.decision
