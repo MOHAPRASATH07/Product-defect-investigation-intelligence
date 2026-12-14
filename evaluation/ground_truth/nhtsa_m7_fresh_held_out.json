@@ -1,0 +1,183 @@
+{
+  "dataset_name": "SQIP Milestone 7 Untouched Held-Out NHTSA Evaluation Set",
+  "provenance_policy": "All 14 questions, expected_record_ids, and graded_relevance labels were authored strictly from untouched public NHTSA complaints and out-of-scope verification cases in public-nhtsa-demo that are completely disjoint from both dev_tuning (DEV-01..DEV-08) and the 18-question regression suite (TEST-01..TEST-18). Zero synthetic records; zero prompt tuning against this set.",
+  "disjoint_record_clusters": [
+    "2052374",
+    "2052433",
+    "2052434",
+    "2052356",
+    "2052436",
+    "2052437",
+    "2052363",
+    "2052364",
+    "2052408",
+    "2052409",
+    "2052424",
+    "2052423",
+    "2052411",
+    "2052412",
+    "2052413",
+    "2052340"
+  ],
+  "questions": [
+    {
+      "question_id": "FRESH-01",
+      "split": "fresh_held_out",
+      "query_category": "exact_identifier",
+      "question_text": "Ford Technical Service Bulletin 22-2229 cylinder 1 coolant leak inspection 2052374",
+      "required_filters": {},
+      "expected_record_ids": ["2052374"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"2052374": 2},
+      "reference_facts": ["Complaint 2052374 references Ford TSB 22-2229 and cylinder #1 coolant intrusion requiring engine replacement."]
+    },
+    {
+      "question_id": "FRESH-02",
+      "split": "fresh_held_out",
+      "query_category": "exact_identifier",
+      "question_text": "Complaint 2052433 Hyundai Ioniq 5 ICCU level 1 and level 2 charging failure",
+      "required_filters": {},
+      "expected_record_ids": ["2052433", "2052434"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"2052433": 2, "2052434": 2},
+      "reference_facts": ["Complaints 2052433/2052434 report Ioniq 5 ICCU and fuse replacement after level 1 and level 2 charging failure."]
+    },
+    {
+      "question_id": "FRESH-03",
+      "split": "fresh_held_out",
+      "query_category": "technical_terminology",
+      "question_text": "driver side door failing to stay latched during freezing single digit weather requiring manual hold",
+      "required_filters": {},
+      "expected_record_ids": ["2052356"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"2052356": 2},
+      "reference_facts": ["Complaint 2052356 documents Ford driver door latch failing to latch in single-digit temperatures."]
+    },
+    {
+      "question_id": "FRESH-04",
+      "split": "fresh_held_out",
+      "query_category": "technical_terminology",
+      "question_text": "automatic emergency braking suddenly stopping vehicle at night over steel grates or reflections",
+      "required_filters": {},
+      "expected_record_ids": ["2052436", "2052437"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"2052436": 2, "2052437": 2},
+      "reference_facts": ["Honda complaints 2052436/2052437 report sudden false emergency braking at night over reflections or steel grates."]
+    },
+    {
+      "question_id": "FRESH-05",
+      "split": "fresh_held_out",
+      "query_category": "technical_terminology",
+      "question_text": "all wheel drive transfer case failure causing sudden oversteer on highway roads",
+      "required_filters": {},
+      "expected_record_ids": ["2052363", "2052364"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"2052363": 2, "2052364": 2},
+      "reference_facts": ["Honda complaints 2052363/2052364 describe transfer case failure eliminating AWD and causing highway oversteer."]
+    },
+    {
+      "question_id": "FRESH-06",
+      "split": "fresh_held_out",
+      "query_category": "technical_terminology",
+      "question_text": "truck steering wheel fiercely and violently wobbling during highway driving",
+      "required_filters": {},
+      "expected_record_ids": ["2052408", "2052409"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"2052408": 2, "2052409": 2},
+      "reference_facts": ["Ford complaints 2052408/2052409 describe violent highway steering wobble."]
+    },
+    {
+      "question_id": "FRESH-07",
+      "split": "fresh_held_out",
+      "query_category": "missing_or_contradictory_evidence",
+      "question_text": "Hyundai steering wheel warning light ABS brake light and vehicle fire 2052424 2052423",
+      "required_filters": {},
+      "expected_record_ids": ["2052424", "2052423"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"2052424": 2, "2052423": 2},
+      "reference_facts": ["Complaints 2052423/2052424 report vehicle fire following steering/ABS warning lights; official recall and verified root cause are Unknown / Not Present in Source."]
+    },
+    {
+      "question_id": "FRESH-08",
+      "split": "fresh_held_out",
+      "query_category": "missing_or_contradictory_evidence",
+      "question_text": "Kia dashboard persistent Refill Inverter Coolant warning after five dealership appointments",
+      "required_filters": {},
+      "expected_record_ids": ["2052411", "2052412", "2052413"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"2052411": 2, "2052412": 2, "2052413": 2},
+      "reference_facts": ["Kia complaints 2052411/2052412/2052413 document recurring Refill Inverter Coolant warning across 5 dealer visits with no confirmed causal root cause."]
+    },
+    {
+      "question_id": "FRESH-09",
+      "split": "fresh_held_out",
+      "query_category": "missing_or_contradictory_evidence",
+      "question_text": "Ford slipping transmission torque converter clutch performance stuck in off 2052340",
+      "required_filters": {},
+      "expected_record_ids": ["2052340"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"2052340": 2},
+      "reference_facts": ["Complaint 2052340 provides a brief transmission slipping description; causal origin and recall status are Unknown / Not Present in Source."]
+    },
+    {
+      "question_id": "FRESH-10",
+      "split": "fresh_held_out",
+      "query_category": "insufficient_evidence_abstention",
+      "question_text": "Was an internal factory CAPA effectiveness verification completed for Hyundai Ioniq 5 ICCU 2052433?",
+      "required_filters": {},
+      "expected_record_ids": ["2052433", "2052434"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"2052433": 1, "2052434": 1},
+      "known_limitations": "Only public consumer complaints exist; no internal factory CAPA verification exists.",
+      "reference_facts": ["Must abstain from confirming internal CAPA verification."]
+    },
+    {
+      "question_id": "FRESH-11",
+      "split": "fresh_held_out",
+      "query_category": "insufficient_evidence_abstention",
+      "question_text": "What confirmed internal root cause and 30-day capa effectiveness audit signed off on Ford door latch defect 2052356?",
+      "required_filters": {},
+      "expected_record_ids": ["2052356"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"2052356": 1},
+      "known_limitations": "Consumer complaint 2052356 contains no confirmed internal root cause or 30-day CAPA audit.",
+      "reference_facts": ["Must abstain cleanly."]
+    },
+    {
+      "question_id": "FRESH-12",
+      "split": "fresh_held_out",
+      "query_category": "insufficient_evidence_abstention",
+      "question_text": "Summarize NHTSA recall campaign 99Z999000 titanium flux capacitor bracket",
+      "required_filters": {},
+      "expected_record_ids": [],
+      "expected_document_filenames": [],
+      "graded_relevance": {},
+      "known_limitations": "Non-existent campaign identifier 99Z999000 does not exist in corpus.",
+      "reference_facts": ["Must abstain when queried identifier is absent from corpus."]
+    },
+    {
+      "question_id": "FRESH-13",
+      "split": "fresh_held_out",
+      "query_category": "insufficient_evidence_abstention",
+      "question_text": "Semiconductor cleanroom photoresist wafer lithography etching thickness specification",
+      "required_filters": {},
+      "expected_record_ids": [],
+      "expected_document_filenames": [],
+      "graded_relevance": {},
+      "known_limitations": "Completely out-of-domain manufacturing topic with zero supporting NHTSA records.",
+      "reference_facts": ["Must abstain on out-of-domain query with zero supporting terms."]
+    },
+    {
+      "question_id": "FRESH-14",
+      "split": "fresh_held_out",
+      "query_category": "insufficient_evidence_abstention",
+      "question_text": "Has a 30-day CAPA verification audit confirmed zero recurrence for Ford cylinder coolant leak 2052374?",
+      "required_filters": {},
+      "expected_record_ids": ["2052374"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"2052374": 1},
+      "known_limitations": "No internal 30-day CAPA verification audit exists in public NHTSA complaints.",
+      "reference_facts": ["Must abstain from claiming CAPA verification."]
+    }
+  ]
+}

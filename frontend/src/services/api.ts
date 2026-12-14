@@ -884,6 +884,48 @@ export function runRetrievalBenchmarks(
   });
 }
 
+export function queryAssistant(
+  token: string,
+  organizationId: string,
+  payload: import("../types/api").AssistantQueryRequest,
+  signal?: AbortSignal
+): Promise<import("../types/api").AssistantQueryResponse> {
+  return request<import("../types/api").AssistantQueryResponse>("/assistant/query", {
+    method: "POST",
+    token,
+    organizationId,
+    body: JSON.stringify(payload),
+    signal,
+  });
+}
+
+export function listAssistantRuns(
+  token: string,
+  organizationId: string,
+  limit = 50
+): Promise<import("../types/api").ModelRunSummary[]> {
+  return request<import("../types/api").ModelRunSummary[]>(`/assistant/runs?limit=${limit}`, {
+    token,
+    organizationId,
+  });
+}
+
+export function evaluateAssistant(
+  token: string,
+  organizationId: string,
+  payload: import("../types/api").AssistantEvaluateRequest,
+  signal?: AbortSignal
+): Promise<import("../types/api").AssistantEvaluateResponse> {
+  return request<import("../types/api").AssistantEvaluateResponse>("/assistant/evaluate", {
+    method: "POST",
+    token,
+    organizationId,
+    body: JSON.stringify(payload),
+    signal,
+  });
+}
+
+
 
 
 

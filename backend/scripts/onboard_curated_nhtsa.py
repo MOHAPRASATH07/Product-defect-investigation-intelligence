@@ -440,6 +440,7 @@ def _reset_demo_org() -> None:
             {"oid": str(DEMO_ORG_ID)},
         )
         for tbl in (
+            "model_runs",
             "retrieval_evaluations",
             "document_embeddings",
             "document_chunks",

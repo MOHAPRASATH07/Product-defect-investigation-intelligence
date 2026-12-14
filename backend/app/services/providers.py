@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import math
 import re
+from dataclasses import dataclass
 from functools import lru_cache
-from typing import Protocol
+from typing import Any, Protocol
 
 import mmh3
 
@@ -186,3 +188,123 @@ def get_reranker_provider(override: str | None = None) -> RerankerProvider:
 def get_colbert_provider() -> ColbertProvider:
     settings = get_settings()
     return FastEmbedColbertProvider(model_name=settings.colbert_model)
+
+
+@dataclass(frozen=True)
+class LLMGenerationResult:
+    provider: str
+    model_name: str
+    raw_text: str
+    parsed_json: dict[str, Any]
+    prompt_tokens: int
+    completion_tokens: int
+
+
+class LLMProvider(Protocol):
+    provider_name: str
+    model_name: str
+
+    def generate_json(self, *, system_prompt: str, user_prompt: str) -> LLMGenerationResult: ...
+
+
+class OllamaLLMProvider:
+    """Replaceable local Ollama provider calling /api/chat with deterministic JSON format."""
+
+    def __init__(
+        self,
+        *,
+        base_url: str = "http://127.0.0.1:11434",
+        model_name: str = "gemma3:latest",
+        timeout_seconds: float = 120.0,
+    ) -> None:
+        self.provider_name = "ollama"
+        self.base_url = base_url.rstrip("/")
+        self.model_name = model_name
+        self.timeout_seconds = timeout_seconds
+
+    def generate_json(self, *, system_prompt: str, user_prompt: str) -> LLMGenerationResult:
+        import httpx
+
+        payload = {
+            "model": self.model_name,
+            "stream": False,
+            "format": "json",
+            "options": {"temperature": 0.0, "num_ctx": 8192},
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+        }
+        with httpx.Client(timeout=self.timeout_seconds, trust_env=False) as client:
+            resp = client.post(f"{self.base_url}/api/chat", json=payload)
+            resp.raise_for_status()
+            data = resp.json()
+
+        raw_content = str(data.get("message", {}).get("content", "")).strip()
+        try:
+            parsed = json.loads(raw_content) if raw_content else {}
+        except json.JSONDecodeError:
+            parsed = {}
+        return LLMGenerationResult(
+            provider=self.provider_name,
+            model_name=self.model_name,
+            raw_text=raw_content,
+            parsed_json=parsed if isinstance(parsed, dict) else {},
+            prompt_tokens=int(data.get("prompt_eval_count") or 0),
+            completion_tokens=int(data.get("eval_count") or 0),
+        )
+
+
+class DeterministicTestLLMProvider:
+    """Offline deterministic grounded-extraction provider for isolated CI tests."""
+
+    def __init__(self, model_name: str = "deterministic-grounded-v1") -> None:
+        self.provider_name = "deterministic_test"
+        self.model_name = model_name
+
+    def generate_json(self, *, system_prompt: str, user_prompt: str) -> LLMGenerationResult:
+        del system_prompt
+        # Extract evidence blocks `[EV-xxxx] ...` directly from the prompt context
+        ev_blocks = re.findall(r"\[(EV-\d{4})\]\s*([^\n]+)", user_prompt)
+        claims = []
+        for code, body in ev_blocks[:3]:
+            snippet = body.split(" | ")[0:3]
+            stmt = " — ".join(p.strip() for p in snippet if p.strip())[:240]
+            claims.append(
+                {
+                    "statement": stmt,
+                    "evidence_codes": [code],
+                    "claim_kind": "documented_fact",
+                }
+            )
+        parsed: dict[str, Any] = {
+            "summary": " ".join(
+                f"{c['statement']} [{c['evidence_codes'][0]}]." for c in claims
+            ),
+            "claims": claims,
+            "contradictions": [],
+            "missing_evidence": [],
+            "abstained": len(claims) == 0,
+            "abstention_reason": None if claims else "No retrieved evidence blocks.",
+        }
+        return LLMGenerationResult(
+            provider=self.provider_name,
+            model_name=self.model_name,
+            raw_text=json.dumps(parsed),
+            parsed_json=parsed,
+            prompt_tokens=max(10, len(user_prompt.split())),
+            completion_tokens=max(10, len(json.dumps(parsed).split())),
+        )
+
+
+def get_llm_provider(
+    *,
+    provider_override: str | None = None,
+    model_override: str | None = None,
+) -> LLMProvider:
+    settings = get_settings()
+    choice = (provider_override or settings.llm_provider).lower()
+    chosen_model = model_override or settings.ollama_model
+    if choice == "deterministic_test":
+        return DeterministicTestLLMProvider()
+    return OllamaLLMProvider(base_url=settings.ollama_base_url, model_name=chosen_model)

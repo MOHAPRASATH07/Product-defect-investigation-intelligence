@@ -5,6 +5,7 @@ from __future__ import annotations
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.v1.assistant import router as assistant_router
 from app.api.v1.audit import router as audit_router
 from app.api.v1.auth import router as auth_router
 from app.api.v1.graph import router as graph_router
@@ -49,6 +50,7 @@ def create_app() -> FastAPI:
     app.include_router(investigations_router, prefix=settings.api_v1_prefix)
     app.include_router(graph_router, prefix=settings.api_v1_prefix)
     app.include_router(retrieval_router, prefix=settings.api_v1_prefix)
+    app.include_router(assistant_router, prefix=settings.api_v1_prefix)
     return app
 
 

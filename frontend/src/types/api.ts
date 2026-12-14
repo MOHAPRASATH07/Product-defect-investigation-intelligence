@@ -794,5 +794,128 @@ export interface EvaluationDashboardResponse {
   runs: RetrievalEvaluationResponse[];
 }
 
+export type AssistantOutcome = "grounded" | "abstained" | "rejected_citation_guard" | "error";
+
+export interface AssistantQueryRequest {
+  query: string;
+  retrieval_mode?: SearchMode;
+  top_k?: number;
+  filters?: {
+    manufacturer?: string;
+    part_number?: string;
+    campno?: string;
+    source_type?: string;
+    date_from?: string;
+    date_to?: string;
+  };
+  model_name?: string;
+}
+
+export interface AssistantClaimItem {
+  statement: string;
+  evidence_codes: string[];
+  claim_kind: "documented_fact" | "hypothesis" | "open_gap";
+  supported: boolean;
+  support_reason: string;
+}
+
+export interface AssistantContradictionItem {
+  description: string;
+  evidence_codes: string[];
+  source: "deterministic_check" | "model_extracted";
+}
+
+export interface AssistantQueryResponse {
+  run_id: string;
+  query: string;
+  provider: string;
+  model_name: string;
+  prompt_version: string;
+  retrieval_mode: SearchMode;
+  abstained: boolean;
+  abstention_reason: string | null;
+  citation_valid: boolean;
+  outcome: AssistantOutcome;
+  summary: string;
+  claims: AssistantClaimItem[];
+  unsupported_claims_rejected: string[];
+  rejected_citation_codes: string[];
+  contradictions: AssistantContradictionItem[];
+  missing_evidence: string[];
+  evidence_drawer: SearchResultItem[];
+  claim_support_rate: number;
+  prompt_tokens: number;
+  completion_tokens: number;
+  latency_ms: number;
+  created_at: string;
+}
+
+export interface ModelRunSummary {
+  id: string;
+  run_type: string;
+  provider: string;
+  model_name: string;
+  prompt_version: string;
+  retrieval_mode: string;
+  query_text: string;
+  retrieved_evidence_codes: string[];
+  rejected_citation_codes: string[];
+  unsupported_claims_count: number;
+  total_claims_count: number;
+  claim_support_rate: number;
+  prompt_tokens: number;
+  completion_tokens: number;
+  latency_ms: number;
+  abstained: boolean;
+  citation_valid: boolean;
+  outcome: string;
+  created_at: string;
+}
+
+export interface AssistantQuestionEvalResult {
+  question_id: string;
+  query_category: string;
+  abstained: boolean;
+  expected_abstention: boolean;
+  citation_valid: boolean;
+  claims_count: number;
+  supported_claims_count: number;
+  rejected_citations_count: number;
+  latency_ms: number;
+  outcome: string;
+}
+
+export interface AssistantEvaluateRequest {
+  split: "dev_tuning" | "held_out_test" | "all";
+  retrieval_mode?: SearchMode;
+  model_name?: string;
+  run_name?: string;
+}
+
+export interface AssistantEvaluateResponse {
+  evaluation_id: string;
+  run_name: string;
+  split: string;
+  provider: string;
+  model_name: string;
+  prompt_version: string;
+  retrieval_mode: string;
+  questions_evaluated: number;
+  citation_validity_rate: number;
+  citation_coverage: number;
+  claim_support_rate: number;
+  unsupported_claim_rate: number;
+  citation_guard_rejection_rate: number;
+  abstention_accuracy: number;
+  abstention_false_negative_rate: number;
+  abstention_false_positive_rate: number;
+  total_prompt_tokens: number;
+  total_completion_tokens: number;
+  latency_ms_p50: number;
+  latency_ms_p95: number;
+  per_question: AssistantQuestionEvalResult[];
+}
+
+
 
 

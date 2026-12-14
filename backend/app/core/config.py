@@ -44,6 +44,7 @@ class Settings(BaseSettings):
     reranker_provider: str = "fastembed"
     reranker_model: str = "Xenova/ms-marco-MiniLM-L-6-v2"
     colbert_model: str = "answerdotai/answerai-colbert-small-v1"
+    llm_provider: str = "ollama"
     ollama_base_url: str = "http://127.0.0.1:11434"
     ollama_model: str = "gemma3:latest"
 
