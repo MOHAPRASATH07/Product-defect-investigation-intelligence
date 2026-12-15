@@ -14,6 +14,7 @@ from app.api.v1.investigations import router as investigations_router
 from app.api.v1.mapping import router as mapping_router
 from app.api.v1.members import router as members_router
 from app.api.v1.organizations import router as organizations_router
+from app.api.v1.overview import router as overview_router
 from app.api.v1.records import router as records_router
 from app.api.v1.retrieval import router as retrieval_router
 from app.api.v1.uploads import router as uploads_router
@@ -39,6 +40,7 @@ def create_app() -> FastAPI:
     )
 
     app.include_router(health_router, prefix=settings.api_v1_prefix)
+    app.include_router(overview_router, prefix=settings.api_v1_prefix)
     app.include_router(auth_router, prefix=settings.api_v1_prefix)
     app.include_router(organizations_router, prefix=settings.api_v1_prefix)
     app.include_router(members_router, prefix=settings.api_v1_prefix)

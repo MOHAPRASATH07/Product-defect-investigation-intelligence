@@ -69,7 +69,9 @@ def upgrade() -> None:
             ondelete="SET NULL",
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_suppliers")),
-        sa.UniqueConstraint("organization_id", "normalized_name", name="uq_suppliers_org_norm_name"),
+        sa.UniqueConstraint(
+            "organization_id", "normalized_name", name="uq_suppliers_org_norm_name"
+        ),
     )
     op.create_index(op.f("ix_suppliers_organization_id"), "suppliers", ["organization_id"])
     op.create_index(op.f("ix_suppliers_verification_status"), "suppliers", ["verification_status"])
@@ -83,7 +85,9 @@ def upgrade() -> None:
         sa.Column("summary", sa.Text(), nullable=True),
         sa.Column("problem_description", sa.Text(), nullable=True),
         sa.Column("containment_notes", sa.Text(), nullable=True),
-        sa.Column("source_type", sa.String(length=40), nullable=False, server_default="internal_8d"),
+        sa.Column(
+            "source_type", sa.String(length=40), nullable=False, server_default="internal_8d"
+        ),
         sa.Column("current_stage", sa.String(length=10), nullable=False, server_default="D1"),
         sa.Column("status", sa.String(length=40), nullable=False, server_default="open"),
         sa.Column("priority", sa.String(length=20), nullable=False, server_default="medium"),

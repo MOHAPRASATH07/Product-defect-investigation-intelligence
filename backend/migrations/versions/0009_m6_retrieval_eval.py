@@ -90,7 +90,9 @@ def upgrade() -> None:
             "organization_id", "evidence_code", name="uq_evidence_items_org_code"
         ),
     )
-    op.create_index(op.f("ix_evidence_items_organization_id"), "evidence_items", ["organization_id"])
+    op.create_index(
+        op.f("ix_evidence_items_organization_id"), "evidence_items", ["organization_id"]
+    )
     op.create_index(op.f("ix_evidence_items_source_type"), "evidence_items", ["source_type"])
     op.create_index(
         op.f("ix_evidence_items_external_reference"), "evidence_items", ["external_reference"]

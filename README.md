@@ -57,11 +57,25 @@ $env:SQIP_RUN_LIVE_DB_TESTS="1"; pytest
 uvicorn app.main:app --reload --port 8000
 ```
 
-### 5. Frontend Setup & Build
+### 5. Seed Test Tenants, Onboard Curated Public NHTSA Data & Benchmarks
+```powershell
+cd backend
+.\.venv\Scripts\python.exe scripts/seed_dev_tenants.py
+.\.venv\Scripts\python.exe scripts/onboard_curated_nhtsa.py
+.\.venv\Scripts\python.exe scripts/run_nhtsa_benchmarks.py
+# Requires Ollama running locally with gemma3:latest or llama3.2:latest:
+.\.venv\Scripts\python.exe -u scripts/run_m7_rag_eval.py --gt evaluation/ground_truth/nhtsa_eval_questions.json --split held_out_test --out evaluation/reports/m7_regression_eval.json
+```
+
+### 6. Frontend Setup & Build
 ```powershell
 cd frontend
 npm install
+npm run build
 npm run dev
 ```
 
-Open `http://localhost:5173` to verify live backend + PostgreSQL + `pgvector` connectivity.
+Open `http://localhost:5173` to access the full 17-screen workspace (Screen 2 Overview, Data Onboarding, Quality Records, 8D Investigations, Historical Search, Evidence Graph, Investigation Assistant, Team/Settings, and Audit History).
+
+### 7. Verification Reports
+- [`docs/verification/`](docs/verification/) contains step-by-step live verification logs across **Milestones 0 through 8**.

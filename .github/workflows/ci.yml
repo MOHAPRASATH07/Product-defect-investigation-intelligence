@@ -19,7 +19,7 @@ jobs:
       - name: Install backend dependencies
         run: pip install -r requirements.txt
       - name: Lint with Ruff
-        run: ruff check app tests migrations
+        run: ruff check app tests migrations scripts
       - name: Run foundation unit tests
         run: pytest
 

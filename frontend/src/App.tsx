@@ -8,10 +8,12 @@ import { UploadPage } from "./features/onboarding/UploadPage";
 import { QualityRecordsPage } from "./features/records/QualityRecordsPage";
 import { HistoricalSearchPage } from "./features/search/HistoricalSearchPage";
 import { AssistantPage } from "./features/assistant/AssistantPage";
+import { OverviewPage } from "./features/overview/OverviewPage";
 import { createOrganization, fetchHealth, fetchMe } from "./services/api";
 import type { AuthTokenResponse, HealthStatus, MembershipSummary, UserSummary } from "./types/api";
 
 type ActiveTab =
+  | "overview"
   | "records"
   | "investigations"
   | "graph"
@@ -29,7 +31,7 @@ export function App() {
   const [activeOrgId, setActiveOrgId] = useState<string | null>(() =>
     localStorage.getItem("sqip_org_id")
   );
-  const [activeTab, setActiveTab] = useState<ActiveTab>("records");
+  const [activeTab, setActiveTab] = useState<ActiveTab>("overview");
 
   const [health, setHealth] = useState<HealthStatus | null>(null);
   const [healthLoading, setHealthLoading] = useState(false);
@@ -200,6 +202,20 @@ export function App() {
           <aside className="w-60 shrink-0 hidden md:block">
             <nav aria-label="Primary" className="rounded-md border border-slate-200 bg-white p-2">
               <ul className="space-y-1">
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("overview")}
+                    aria-current={activeTab === "overview" ? "page" : undefined}
+                    className={`w-full text-left rounded px-3 py-2 text-sm font-medium ${
+                      activeTab === "overview"
+                        ? "bg-slate-900 text-white"
+                        : "text-slate-700 hover:bg-slate-100"
+                    }`}
+                  >
+                    Overview
+                  </button>
+                </li>
                 <li>
                   <button
                     type="button"
@@ -435,6 +451,12 @@ export function App() {
                 </button>
               </form>
             </section>
+          ) : activeTab === "overview" ? (
+            <OverviewPage
+              token={token}
+              organizationId={activeMembership.organization_id}
+              onNavigate={(tab) => setActiveTab(tab)}
+            />
           ) : activeTab === "records" ? (
             <QualityRecordsPage
               token={token}

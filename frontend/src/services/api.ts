@@ -925,6 +925,17 @@ export function evaluateAssistant(
   });
 }
 
+export function fetchOverview(
+  token: string,
+  organizationId: string
+): Promise<import("../types/api").OverviewResponse> {
+  return request<import("../types/api").OverviewResponse>("/overview", {
+    token,
+    organizationId,
+  });
+}
+
+
 
 
 

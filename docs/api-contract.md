@@ -12,6 +12,7 @@
 | Method | Endpoint | Purpose | Auth / Role |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/v1/health` | DB connectivity & migration version check | Public |
+| `GET` | `/api/v1/overview` | SQL-aggregated tenant metrics, CAPA N/A status & recent activity (Screen 2) | Org Member |
 | `POST` | `/api/v1/auth/login` | Authenticate user & list accessible orgs | Public |
 | `GET` | `/api/v1/me` | Current user profile & memberships | Authenticated |
 | `POST` | `/api/v1/organizations` | Create organization workspace | Authenticated |
@@ -78,5 +79,7 @@
 | `POST` | `/api/v1/search` | Search modes: `exact`, `keyword`, `dense`, `hybrid`, `hybrid_graph`, `hybrid_graph_rerank` | Org Member |
 | `GET` | `/api/v1/graph/{entity_type}/{id}` | Bounded neighborhood traversal (`depth <= 2`, edge type & verification filters) | Org Member |
 | `POST` | `/api/v1/assistant/query` | Evidence-grounded RAG query returning validated `[EV-*]` citations or abstention | Org Member |
+| `GET` | `/api/v1/assistant/runs` | List tenant-isolated `model_runs` telemetry | Org Member |
+| `POST` | `/api/v1/assistant/evaluate` | Run grounded RAG evaluation benchmark (`E7_RAG`) | `org_admin`, `quality_manager` |
 | `GET` | `/api/v1/audit-events` | Filterable audit log (`org_admin` full; `quality_engineer` own activity) | Role-checked |
 | `GET` | `/api/v1/evaluations` | List stored retrieval/extraction benchmark runs (`E1`–`E6`) | Org Member |

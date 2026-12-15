@@ -916,6 +916,64 @@ export interface AssistantEvaluateResponse {
   per_question: AssistantQuestionEvalResult[];
 }
 
+export interface OverviewIncidentItem {
+  id: string;
+  record_type: string;
+  external_reference: string | null;
+  campno: string | null;
+  defect_excerpt: string | null;
+  incident_date: string | null;
+  date_status: string;
+  status: string;
+}
+
+export interface OverviewBatchItem {
+  id: string;
+  source_domain: string;
+  status: string;
+  created_at: string;
+}
+
+export interface OverviewInvestigationItem {
+  id: string;
+  external_reference: string | null;
+  title: string;
+  source_type: string;
+  current_stage: string;
+  status: string;
+  priority: string;
+  updated_at: string;
+}
+
+export interface OverviewAuditItem {
+  id: string;
+  event_type: string;
+  resource_type: string;
+  resource_id: string;
+  created_at: string;
+}
+
+export interface OverviewResponse {
+  organization_id: string;
+  open_investigations_count: number;
+  pending_hypothesis_approvals_count: number;
+  overdue_corrective_actions_count: number;
+  total_quality_records: number;
+  total_recall_campaigns: number;
+  total_evidence_items: number;
+  total_graph_edges: number;
+  total_model_runs: number;
+  unresolved_validation_warnings_count: number;
+  verified_capa_count: number;
+  verified_capa_effectiveness_rate: number | null;
+  verified_capa_status_label: string;
+  recent_incidents: OverviewIncidentItem[];
+  recent_import_batches: OverviewBatchItem[];
+  recent_investigations: OverviewInvestigationItem[];
+  recent_audit_events: OverviewAuditItem[];
+}
+
+
 
 
 
