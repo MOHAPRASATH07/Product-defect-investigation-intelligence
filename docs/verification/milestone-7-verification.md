@@ -32,7 +32,7 @@
 | Check | Scope / Details | Result |
 | :--- | :--- | :--- |
 | **Backend Lint** | `cd backend; .\.venv\Scripts\ruff.exe check app tests scripts` | `All checks passed!` (`0` errors) |
-| **Full Backend Test Suite** | `cd backend; $env:SQIP_RUN_LIVE_DB_TESTS="1"; .\.venv\Scripts\pytest.exe -v` (`task-1920`) | **22 passed, 0 failed, 0 skipped** (`75.21s`), including claim-to-`CONFIRMED_AS` mechanism mismatch block, `99Z999000` missing-ID abstention, semiconductor off-domain abstention, `human_reviewed=false` block, and `model_runs` `FORCE RLS` |
+| **Full Backend Test Suite** | `cd backend; $env:SQIP_RUN_LIVE_DB_TESTS="1"; .\.venv\Scripts\pytest.exe -v` (`task-2006`) | **22 passed, 0 failed, 0 skipped** (`88.13s`), including Subject–Predicate–Object causal alignment, `99Z999000` missing-ID abstention, semiconductor off-domain abstention, `human_reviewed=false` block, and `model_runs` `FORCE RLS` |
 | **Frontend Build** | `cd frontend; npm.cmd run build` (`tsc -b && vite build`) | `43` modules transformed (`353.18 kB` JS bundle), `0` TS/Vite errors (`4.78s`) |
 | **Live Browser E2E (`Screen 14`)** | `browser` verifier on live `http://127.0.0.1:5173/` (`uvicorn` on `8000` + `vite` on `5173`) | **Passed all 6 flows:** `alpha.engineer` grounded `23V236000` query (`llama3.2:latest`, `32915 ms`, `100%` support), `[EV-0098]`/`[EV-0490]` badge clicks updating provenance drawer, Part 573 PDF inspection (`23V236000_RCLRPT-23V236-7712.PDF`, `3` pages, `pdfplumber`), CAPA abstention (`ABSTAINED`, `1148 ms`, `0` claims), and `beta.admin` `0`-run cross-tenant isolation (`Model Runs (0)`) |
 
@@ -72,3 +72,26 @@ Report: [m7_fresh_held_out_eval.json](file:///e:/project/Intern/evaluation/repor
 1. **Frozen Held-Out Abstention Baseline vs. Post-Audit Fix:** Under the frozen benchmark (`b0811d2d`), `FRESH-12` (`99Z999000` with generic term overlap) and `FRESH-13` (`Semiconductor cleanroom...` with RRF score `0.77119` despite `0` overlapping domain terms) produced `FN=0.40`. Both root causes were fixed deterministically in `_check_pre_llm_abstention` and covered by live regression tests (`task-1920`), without altering held-out benchmark questions or chasing scores on `m7_fresh_held_out_eval.json`.
 2. **Causal Guard Conservative Friction on Quoted Defect Narratives (`TEST-03`, `TEST-15`, `FRESH-03`, `FRESH-04`):** When NHTSA complaint/Part 573 text literally says `"caused by corrosion"` or `"caused by reflections"` and the LLM echoes `"caused by"`, `CAUSAL_CLAIM_RE` conservatively rejects that claim (`rejected_citation_guard`) whenever no `CONFIRMED_AS` graph edge exists.
 3. **Weak Retrieval Precision (`precision@6 = 0.2963` on `fresh_held_out`):** High recall (`1.0`) is accompanied by unrelated top-6 chunks, which increases prompt size and latency (`p50 ~36–39s` on `gemma3:latest` `56%/44% CPU/GPU`). `llama3.2:latest` (`2.0 GB`) is selectable in Screen 14 for faster local queries.
+
+---
+
+## 5. Final 6-Check Live Acceptance Sign-Off (`task-2000`, `task-2010`)
+
+1. **Check 1 — Grounded Citation Verification (`23V236000`, `llama3.2:latest`):**
+   - `status=200`, `outcome="grounded"`, `1` verified claim (`15/16 terms`).
+   - All 6 cited badges (`EV-0021`, `EV-0098`, `EV-0099`, `EV-0493`, `EV-0494`, `EV-0495`) resolved `in_drawer=True` and `db_match=True` against `evidence_items` (`23V236000` campaign, `23V236000` investigation records, and `23V236000_RMISC-23V236-8289.pdf` pages 1–3).
+2. **Check 2 — Raw Source PDF Parity (`23V236000_RCLRPT-23V236-7712.PDF`):**
+   - SHA-256 exact match between [23V236000_RCLRPT-23V236-7712.PDF](file:///e:/project/Intern/data/public_sources/nhtsa/pdfs/23V236000_RCLRPT-23V236-7712.PDF) on disk and `GET /api/v1/documents/bef19a01-f686-4794-86bc-b9fb059dd73d/pages`: `4563fde390fcbbba5260644b815154fd3a8153b2de67a69064138752d04cfab2`.
+   - Page count `3 == 3` and `per_page_exact_text_match == [true, true, true]` against direct `pdfplumber` extraction.
+3. **Check 3 — CAPA / SCAR Abstention:**
+   - Query *"Provide internal SCAR response and 30-day factory CAPA effectiveness verification for Kia Carnival 23V236000."* returned `200`, `abstained=True`, `outcome="abstained"`, `claims_count=0`, `latency_ms=1349.39`, explicitly listing `Unknown / Not Present in Source`.
+4. **Check 4 — Causal Subject–Predicate–Object Verification (Live 8D `CONFIRMED_AS`):**
+   - `valid_spo_match` (*"The root cause was ESP control unit A9079023001 software threshold parameter error"*): `grounded`, `citation_valid=True`, `claims_accepted=1`.
+   - `wrong_object_mechanism` (*"The root cause was corroded rear axle bearing fracture"* citing same confirmed investigation): `rejected_citation_guard`, `citation_valid=False`, `claims_accepted=0` (`"Claim causal mechanism does not align with verified CONFIRMED_AS edge(s)"`).
+   - `wrong_subject_identifier` (*"Campaign 23V236000 was caused by ESP software threshold parameter error"* citing same confirmed investigation): `rejected_citation_guard`, `citation_valid=False`, `claims_accepted=0` (`"Claim causal mechanism does not align with verified CONFIRMED_AS edge(s)"`).
+5. **Check 5 — Off-Domain & Missing-ID Abstention (`FRESH-12`, `FRESH-13` Post-Fix Traces; Untuned Frozen Benchmark Preserved Separately):**
+   - `FRESH-12` (*"Summarize NHTSA recall campaign 99Z999000 titanium flux capacitor bracket"*): `outcome="abstained"`, `abstained=True`, `claims_count=0`, `0/0` tokens, `1057.71 ms`, reason `"Abstaining from conclusion: queried identifiers do not appear in retrieved organization records."` (`8` retrieved fallback items had scores `0.394–0.816` without `99Z999000`).
+   - `FRESH-13` (*"Semiconductor cleanroom photoresist wafer lithography etching thickness specification"*): `outcome="abstained"`, `abstained=True`, `claims_count=0`, `0/0` tokens, `1153.31 ms`, reason `"Abstaining from conclusion: no retrieved evidence meaningfully supports the query."` (`8` retrieved unrelated items had scores `0.277–0.771` with `0` domain term hits).
+6. **Check 6 — Cross-Tenant Isolation (`beta.admin`):**
+   - `beta.admin` in `test-org-beta`: `assistant/runs=0`, `quality-records total=0`, `search("23V236000")=0` hits.
+   - `beta.admin` requesting `public-nhtsa-demo` org ID: `/assistant/query -> 403`, `/assistant/runs -> 403`, `/search -> 403`, `/quality-records -> 403`, `/documents/{doc_id}/pages -> 403`.

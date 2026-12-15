@@ -434,6 +434,40 @@ def test_m7_regression_causal_provenance_structural_vs_causal_and_missing_reclas
             assert bad_mech.claims == []
             assert any("does not align" in msg for msg in bad_mech.unsupported_claims_rejected)
 
+            # Wrong subject identifier citing THAT SAME confirmed mechanism/investigation rejects
+            set_tenant_context(db, uuid.UUID(org_id))
+            wrong_subj_payload = {
+                "summary": (
+                    f"Campaign 23V236000 was caused by software threshold parameter error "
+                    f"[{inv_ev_code}]."
+                ),
+                "claims": [
+                    {
+                        "statement": (
+                            "Campaign 23V236000 was caused by ESP software threshold "
+                            f"parameter error [{inv_ev_code}]."
+                        ),
+                        "evidence_codes": [inv_ev_code],
+                        "claim_kind": "documented_fact",
+                    }
+                ],
+                "contradictions": [],
+                "missing_evidence": [],
+                "abstained": False,
+                "abstention_reason": None,
+            }
+            bad_subj = query_investigation_assistant(
+                db,
+                organization_id=uuid.UUID(org_id),
+                actor_id=None,
+                payload=AssistantQueryRequest(query="Internal 8D Sprinter ESP parameter review"),
+                llm_provider_override=RegressionProbeLLM(wrong_subj_payload),
+            )
+            db.commit()
+            assert bad_subj.citation_valid is False
+            assert bad_subj.outcome == "rejected_citation_guard"
+            assert bad_subj.claims == []
+
             # Deliberate abstention: non-existent queried ID (even with generic words) & off-domain
             set_tenant_context(db, uuid.UUID(org_id))
             abs_missing_id = query_investigation_assistant(

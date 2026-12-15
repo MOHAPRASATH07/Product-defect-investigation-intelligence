@@ -176,6 +176,7 @@ class VerifiedCausalEdgeInfo:
     evidence_excerpt: str
     terms: frozenset[str]
     identifiers: frozenset[str]
+    source_identifiers: frozenset[str]
 
 SYSTEM_PROMPT = """You are an evidence-traceable engineering investigation assistant.
 Rules you MUST obey strictly:
@@ -358,6 +359,7 @@ def _load_verified_causal_and_capa_entities(
             evidence_excerpt=edge.evidence_excerpt or "",
             terms=mech_terms,
             identifiers=frozenset(_extract_identifiers(full_cause_text)),
+            source_identifiers=frozenset(_extract_identifiers(edge.source_label or "")),
         )
         causal_by_entity.setdefault((edge.source_type, edge.source_id), []).append(edge_info)
         causal_by_entity.setdefault((edge.target_type, edge.target_id), []).append(edge_info)
@@ -387,13 +389,22 @@ def _load_verified_causal_and_capa_entities(
 
 
 def _causal_claim_matches_edge(statement: str, edge: VerifiedCausalEdgeInfo) -> bool:
-    """Verify causal claim aligns with the mechanism/identifiers of a CONFIRMED_AS edge."""
+    """Verify Subject-Predicate-Object alignment between causal claim and CONFIRMED_AS edge."""
     stmt_terms = {
         t.lower()
         for t in TOKEN_RE.findall(statement)
         if t.lower() not in CAUSAL_MECHANISM_STOPWORDS
     }
     stmt_idents = set(_extract_identifiers(statement))
+    allowed_edge_idents = edge.identifiers | edge.source_identifiers
+    # Subject/identifier guard: any identifier in the causal claim must belong to THIS edge
+    if stmt_idents and allowed_edge_idents:
+        norm_edge_str = " ".join(sorted(allowed_edge_idents))
+        if not all(_ident_present_in_evidence(si, norm_edge_str) for si in stmt_idents):
+            return False
+    elif stmt_idents and not allowed_edge_idents:
+        return False
+
     overlap = len(stmt_terms & edge.terms)
     ident_overlap = len(stmt_idents & edge.identifiers)
     return (
