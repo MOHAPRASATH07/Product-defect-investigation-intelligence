@@ -883,9 +883,10 @@ def search_organization_evidence(
 
     # Prevent duplicate FLAT_RCL/FLAT_INV quality_record trim rows of the same CAMPNO
     # from crowding out Investigations, RecallCampaigns, and graph-linked Part 573 PDFs.
+    diverse_primary = candidate_ids
+    overflow_dupes: list[uuid.UUID] = []
     if mode in {"hybrid", "hybrid_graph", "hybrid_graph_rerank"}:
-        diverse_primary: list[uuid.UUID] = []
-        overflow_dupes: list[uuid.UUID] = []
+        diverse_primary = []
         seen_qr_camp: set[str] = set()
         for eid in candidate_ids:
             it = items_by_id.get(eid)
@@ -900,24 +901,57 @@ def search_organization_evidence(
         candidate_ids = diverse_primary + overflow_dupes
 
     if mode == "hybrid_graph_rerank" and items_orm:
-        rerank_pool = candidate_ids[:12]
+        rerank_pool = diverse_primary[:18] if diverse_primary else candidate_ids[:18]
         reranker = get_reranker_provider(reranker_provider_override)
         rerank_model = reranker.model_name
-        passages = [items_by_id[eid].content[:1400] for eid in rerank_pool if eid in items_by_id]
+        pool_valid = [eid for eid in rerank_pool if eid in items_by_id]
+        passages = [items_by_id[eid].content[:1400] for eid in pool_valid]
         raw_logits = reranker.score_pairs(query, passages)
+        logit_by_id: dict[uuid.UUID, float] = {}
         if raw_logits:
             lo = min(raw_logits)
             hi = max(raw_logits)
             span = (hi - lo) if hi > lo else 1.0
-            for eid, logit in zip(
-                [e for e in rerank_pool if e in items_by_id], raw_logits, strict=True
-            ):
+            for eid, logit in zip(pool_valid, raw_logits, strict=True):
+                logit_by_id[eid] = float(logit)
                 norm_ce = (logit - lo) / span
                 exact_bonus = 0.25 if eid in exact_scores else 0.0
                 graph_bonus = 0.22 if eid in graph_paths_map else 0.0
                 fused[eid] = round(0.65 * norm_ce + exact_bonus + graph_bonus + fused[eid], 6)
-        ranked_ids = [eid for eid in rerank_pool if eid in items_by_id]
+        ranked_ids = list(pool_valid)
         ranked_ids.sort(key=lambda eid: fused[eid], reverse=True)
+
+        # Principled cross-encoder precision gate: drop unlinked low-relevance noise
+        if rerank_model != "deterministic-overlap-v1" and logit_by_id:
+            top_logit = max(logit_by_id.values())
+            has_exact_or_graph = any(
+                (eid in exact_scores or eid in graph_paths_map) for eid in ranked_ids
+            )
+            if top_logit < -6.0 and not has_exact_or_graph:
+                ranked_ids = []
+            else:
+                pruned: list[uuid.UUID] = []
+                for eid in ranked_ids:
+                    lg = logit_by_id.get(eid, -99.0)
+                    if eid in exact_scores:
+                        pruned.append(eid)
+                    elif eid in graph_paths_map:
+                        if top_logit >= 7.0:
+                            if lg >= 3.0 or (top_logit - lg) <= 5.5:
+                                pruned.append(eid)
+                        elif lg >= -7.5:
+                            pruned.append(eid)
+                    elif top_logit >= 7.0:
+                        if lg >= 0.0 and ((top_logit - lg) <= 5.5 or lg >= 4.0):
+                            pruned.append(eid)
+                    elif top_logit >= 3.0:
+                        if lg >= 0.0:
+                            pruned.append(eid)
+                    elif (top_logit - lg) <= 5.5:
+                        pruned.append(eid)
+                if not pruned and ranked_ids and top_logit >= -6.0:
+                    pruned = [ranked_ids[0]]
+                ranked_ids = pruned
     else:
         ranked_ids = [eid for eid in candidate_ids if eid in items_by_id]
 

@@ -9,10 +9,12 @@ from datetime import timedelta
 import pytest
 from fastapi.testclient import TestClient
 from psycopg.errors import InsufficientPrivilege
+from pydantic import ValidationError
 from sqlalchemy import create_engine, text
 from sqlalchemy.exc import ProgrammingError
 
-from app.core.config import get_settings
+from app.core.config import Settings, get_settings
+from app.core.rate_limit import auth_rate_limiter
 from app.core.security import Role, create_access_token, hash_password, verify_password
 from app.db.session import SessionLocal, set_tenant_context
 from app.main import app
@@ -51,6 +53,104 @@ def test_password_hashing_and_jwt_validation() -> None:
         client.get("/api/v1/me", headers={"Authorization": f"Bearer {wrong_sig}"}).status_code
         == 401
     )
+
+
+def test_settings_fail_closed_and_no_hardcoded_credential_fallbacks() -> None:
+    """Production/staging must refuse missing, placeholder, or privileged runtime secrets."""
+    with pytest.raises(ValidationError):
+        Settings(
+            _env_file=None,
+            app_env="production",
+            database_url="",
+            migrator_database_url="",
+            jwt_secret_key="",
+        )
+    with pytest.raises(ValidationError):
+        Settings(
+            _env_file=None,
+            app_env="production",
+            database_url="postgresql+psycopg://sqip_app:StrongRuntime99!@db:5432/sqip",
+            migrator_database_url="postgresql+psycopg://sqip_migrator:StrongMig99!@db:5432/sqip",
+            jwt_secret_key="change_me_generate_strong_secret_before_milestone_1",
+        )
+    with pytest.raises(ValidationError):
+        Settings(
+            _env_file=None,
+            app_env="staging",
+            database_url="postgresql+psycopg://sqip_migrator:StrongMig99!@db:5432/sqip",
+            migrator_database_url="postgresql+psycopg://sqip_migrator:StrongMig99!@db:5432/sqip",
+            jwt_secret_key="B" * 40,
+        )
+    valid_prod = Settings(
+        _env_file=None,
+        app_env="production",
+        database_url="postgresql+psycopg://sqip_app:VeryStrongAppPass_987654321!@db:5432/sqip",
+        migrator_database_url=(
+            "postgresql+psycopg://sqip_migrator:VeryStrongMigPass_987654321!@db:5432/sqip"
+        ),
+        jwt_secret_key="C" * 48,
+    )
+    assert valid_prod.app_env == "production"
+
+
+@pytest.mark.skipif(
+    os.getenv("SQIP_RUN_LIVE_DB_TESTS", "0") != "1",
+    reason="Set SQIP_RUN_LIVE_DB_TESTS=1 with Docker PostgreSQL running to test auth throttling",
+)
+def test_auth_login_and_register_rate_limiting(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Enforce HTTP 429 + Retry-After throttling on repeated /auth/login and /auth/register."""
+    settings = get_settings()
+    monkeypatch.setattr(settings, "auth_login_account_rate_limit_attempts", 3)
+    monkeypatch.setattr(settings, "auth_register_ip_rate_limit_attempts", 2)
+    monkeypatch.setattr(settings, "auth_rate_limit_window_seconds", 60)
+    auth_rate_limiter.reset_all()
+    client = TestClient(app)
+
+    try:
+        probe_email = f"ratelimit.{uuid.uuid4().hex[:8]}@test-tenant.local"
+        for _ in range(3):
+            r = client.post(
+                "/api/v1/auth/login",
+                json={"email": probe_email, "password": "WrongPassword!99"},
+            )
+            assert r.status_code == 401
+        blocked = client.post(
+            "/api/v1/auth/login",
+            json={"email": probe_email, "password": "WrongPassword!99"},
+        )
+        assert blocked.status_code == 429
+        assert int(blocked.headers["Retry-After"]) >= 1
+
+        # Registration burst throttling per client IP (clean up any created user row)
+        reg_email = f"ratelimit.reg.{uuid.uuid4().hex[:8]}@test-tenant.local"
+        migrator_engine = create_engine(settings.migrator_database_url, future=True)
+        try:
+            for i in range(2):
+                r_reg = client.post(
+                    "/api/v1/auth/register",
+                    json={
+                        "email": reg_email,
+                        "password": "RateLimitPass!2026",
+                        "full_name": f"Rate Probe {i}",
+                    },
+                )
+                assert r_reg.status_code in (201, 409)
+            blocked_reg = client.post(
+                "/api/v1/auth/register",
+                json={
+                    "email": reg_email,
+                    "password": "RateLimitPass!2026",
+                    "full_name": "Rate Probe 2",
+                },
+            )
+            assert blocked_reg.status_code == 429
+            assert int(blocked_reg.headers["Retry-After"]) >= 1
+        finally:
+            with migrator_engine.begin() as conn:
+                conn.execute(text("DELETE FROM users WHERE email = :email"), {"email": reg_email})
+            migrator_engine.dispose()
+    finally:
+        auth_rate_limiter.reset_all()
 
 
 @pytest.mark.skipif(

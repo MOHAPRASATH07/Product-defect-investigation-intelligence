@@ -157,7 +157,7 @@ export function AssistantPage({
         {
           query: trimmed,
           retrieval_mode: retrievalMode,
-          top_k: 8,
+          top_k: 6,
           model_name: modelName,
           filters: {
             campno: campno.trim() || undefined,

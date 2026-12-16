@@ -152,7 +152,7 @@ export function App() {
                 Product Defect Investigation Intelligence Platform
               </p>
               <p className="text-xs text-slate-500">
-                Milestone 3 · Curated NHTSA Onboarding &amp; Quality Records Explorer
+                Evidence-Traceable Defect Investigation Workspace
               </p>
             </div>
           </div>

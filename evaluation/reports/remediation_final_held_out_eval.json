@@ -1,0 +1,189 @@
+{
+  "evaluation_id": "e993dd54-f35e-4a50-a3f9-2be6cd7da322",
+  "run_name": "M7 Regression Benchmark [gemma3:latest]",
+  "ground_truth_file": "evaluation/ground_truth/nhtsa_remediation_final_held_out.json",
+  "split": "all",
+  "provider": "ollama",
+  "model_name": "gemma3:latest",
+  "prompt_version": "m7-rag-v4",
+  "retrieval_mode": "hybrid_graph_rerank",
+  "retrieval_quality_k6": {
+    "questions_evaluated": 8,
+    "precision_at_k": 0.375,
+    "returned_precision": 1.0,
+    "avg_returned_k": 2.25,
+    "recall_at_k": 1.0,
+    "mrr": 1.0,
+    "ndcg_at_k": 1.0,
+    "graph_evidence_recall": null,
+    "retrieval_latency_ms_p50": 1338.76,
+    "retrieval_latency_ms_p95": 4316.18
+  },
+  "grounding_and_citations": {
+    "questions_evaluated": 12,
+    "citation_validity_rate": 1.0,
+    "citation_coverage": 1.0,
+    "claim_support_rate": 1.0,
+    "unsupported_claim_rate": 0.0,
+    "citation_guard_rejection_rate": 0.0
+  },
+  "abstention_performance": {
+    "expected_abstention_questions": 4,
+    "expected_answer_questions": 8,
+    "abstention_accuracy": 1.0,
+    "abstention_false_negative_rate": 0.0,
+    "abstention_false_positive_rate": 0.0
+  },
+  "latency_and_tokens": {
+    "total_prompt_tokens": 6586,
+    "total_completion_tokens": 2122,
+    "latency_ms_p50": 21549.43,
+    "latency_ms_p95": 34773.54
+  },
+  "per_question": [
+    {
+      "question_id": "RFIN-01",
+      "query_category": "exact_identifier",
+      "abstained": false,
+      "expected_abstention": false,
+      "citation_valid": true,
+      "claims_count": 3,
+      "supported_claims_count": 3,
+      "rejected_citations_count": 0,
+      "latency_ms": 30776.38,
+      "outcome": "grounded"
+    },
+    {
+      "question_id": "RFIN-02",
+      "query_category": "exact_identifier",
+      "abstained": false,
+      "expected_abstention": false,
+      "citation_valid": true,
+      "claims_count": 2,
+      "supported_claims_count": 2,
+      "rejected_citations_count": 0,
+      "latency_ms": 29515.88,
+      "outcome": "grounded"
+    },
+    {
+      "question_id": "RFIN-03",
+      "query_category": "technical_terminology",
+      "abstained": false,
+      "expected_abstention": false,
+      "citation_valid": true,
+      "claims_count": 2,
+      "supported_claims_count": 2,
+      "rejected_citations_count": 0,
+      "latency_ms": 24768.82,
+      "outcome": "grounded"
+    },
+    {
+      "question_id": "RFIN-04",
+      "query_category": "technical_terminology",
+      "abstained": false,
+      "expected_abstention": false,
+      "citation_valid": true,
+      "claims_count": 3,
+      "supported_claims_count": 3,
+      "rejected_citations_count": 0,
+      "latency_ms": 34773.54,
+      "outcome": "grounded"
+    },
+    {
+      "question_id": "RFIN-05",
+      "query_category": "technical_terminology",
+      "abstained": false,
+      "expected_abstention": false,
+      "citation_valid": true,
+      "claims_count": 1,
+      "supported_claims_count": 1,
+      "rejected_citations_count": 0,
+      "latency_ms": 18330.05,
+      "outcome": "grounded"
+    },
+    {
+      "question_id": "RFIN-06",
+      "query_category": "technical_terminology",
+      "abstained": false,
+      "expected_abstention": false,
+      "citation_valid": true,
+      "claims_count": 3,
+      "supported_claims_count": 3,
+      "rejected_citations_count": 0,
+      "latency_ms": 26145.14,
+      "outcome": "grounded"
+    },
+    {
+      "question_id": "RFIN-07",
+      "query_category": "missing_or_contradictory_evidence",
+      "abstained": false,
+      "expected_abstention": false,
+      "citation_valid": true,
+      "claims_count": 3,
+      "supported_claims_count": 3,
+      "rejected_citations_count": 0,
+      "latency_ms": 28035.63,
+      "outcome": "grounded"
+    },
+    {
+      "question_id": "RFIN-08",
+      "query_category": "missing_or_contradictory_evidence",
+      "abstained": false,
+      "expected_abstention": false,
+      "citation_valid": true,
+      "claims_count": 1,
+      "supported_claims_count": 1,
+      "rejected_citations_count": 0,
+      "latency_ms": 16362.14,
+      "outcome": "grounded"
+    },
+    {
+      "question_id": "RFIN-09",
+      "query_category": "insufficient_evidence_abstention",
+      "abstained": true,
+      "expected_abstention": true,
+      "citation_valid": true,
+      "claims_count": 0,
+      "supported_claims_count": 0,
+      "rejected_citations_count": 0,
+      "latency_ms": 1535.83,
+      "outcome": "abstained"
+    },
+    {
+      "question_id": "RFIN-10",
+      "query_category": "insufficient_evidence_abstention",
+      "abstained": true,
+      "expected_abstention": true,
+      "citation_valid": true,
+      "claims_count": 0,
+      "supported_claims_count": 0,
+      "rejected_citations_count": 0,
+      "latency_ms": 1820.86,
+      "outcome": "abstained"
+    },
+    {
+      "question_id": "RFIN-11",
+      "query_category": "insufficient_evidence_abstention",
+      "abstained": true,
+      "expected_abstention": true,
+      "citation_valid": true,
+      "claims_count": 0,
+      "supported_claims_count": 0,
+      "rejected_citations_count": 0,
+      "latency_ms": 1357.28,
+      "outcome": "abstained"
+    },
+    {
+      "question_id": "RFIN-12",
+      "query_category": "insufficient_evidence_abstention",
+      "abstained": true,
+      "expected_abstention": true,
+      "citation_valid": true,
+      "claims_count": 0,
+      "supported_claims_count": 0,
+      "rejected_citations_count": 0,
+      "latency_ms": 1356.09,
+      "outcome": "abstained"
+    }
+  ]
+}

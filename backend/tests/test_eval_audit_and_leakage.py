@@ -78,3 +78,39 @@ def test_ground_truth_split_is_disjoint_and_covers_all_categories() -> None:
         assert q["expected_record_ids"]
         assert q["graded_relevance"]
         assert q["reference_facts"]
+
+
+def test_remediation_ground_truth_sets_are_strictly_disjoint() -> None:
+    """Remediation dev and final held-out benchmarks share zero records with prior splits."""
+    gt_dir = GT_PATH.parent
+    base_data = json.loads(GT_PATH.read_text(encoding="utf-8"))
+    fresh_m7 = json.loads((gt_dir / "nhtsa_m7_fresh_held_out.json").read_text(encoding="utf-8"))
+    rem_dev = json.loads((gt_dir / "nhtsa_remediation_dev.json").read_text(encoding="utf-8"))
+    rem_final = json.loads(
+        (gt_dir / "nhtsa_remediation_final_held_out.json").read_text(encoding="utf-8")
+    )
+
+    base_entities = _extract_entities(base_data["questions"]) | {
+        s.upper()
+        for s in (
+            base_data["splits"]["dev_tuning_clusters"]
+            + base_data["splits"]["held_out_test_clusters"]
+        )
+    }
+    fresh_entities = _extract_entities(fresh_m7["questions"]) | {
+        str(s).upper() for s in fresh_m7.get("disjoint_record_clusters", [])
+    }
+    dev_entities = _extract_entities(rem_dev["questions"]) | {
+        str(s).upper() for s in rem_dev.get("disjoint_record_clusters", [])
+    }
+    final_entities = _extract_entities(rem_final["questions"]) | {
+        str(s).upper() for s in rem_final.get("disjoint_record_clusters", [])
+    }
+
+    assert (dev_entities & base_entities) == set()
+    assert (dev_entities & fresh_entities) == set()
+    assert (final_entities & base_entities) == set()
+    assert (final_entities & fresh_entities) == set()
+    assert (dev_entities & final_entities) == set()
+    assert len(rem_dev["questions"]) == 10
+    assert len(rem_final["questions"]) == 12

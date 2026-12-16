@@ -1,0 +1,165 @@
+{
+  "evaluation_id": "919d4158-b424-4007-9465-f8cb38ea1a83",
+  "run_name": "M7 Regression Benchmark [gemma3:latest]",
+  "ground_truth_file": "evaluation/ground_truth/nhtsa_remediation_dev.json",
+  "split": "all",
+  "provider": "ollama",
+  "model_name": "gemma3:latest",
+  "prompt_version": "m7-rag-v4",
+  "retrieval_mode": "hybrid_graph_rerank",
+  "retrieval_quality_k6": {
+    "questions_evaluated": 7,
+    "precision_at_k": 0.2857,
+    "returned_precision": 0.8333,
+    "avg_returned_k": 2.14,
+    "recall_at_k": 1.0,
+    "mrr": 0.9286,
+    "ndcg_at_k": 0.9562,
+    "graph_evidence_recall": null,
+    "retrieval_latency_ms_p50": 1348.81,
+    "retrieval_latency_ms_p95": 5714.23
+  },
+  "grounding_and_citations": {
+    "questions_evaluated": 10,
+    "citation_validity_rate": 1.0,
+    "citation_coverage": 1.0,
+    "claim_support_rate": 1.0,
+    "unsupported_claim_rate": 0.0,
+    "citation_guard_rejection_rate": 0.0
+  },
+  "abstention_performance": {
+    "expected_abstention_questions": 3,
+    "expected_answer_questions": 7,
+    "abstention_accuracy": 1.0,
+    "abstention_false_negative_rate": 0.0,
+    "abstention_false_positive_rate": 0.0
+  },
+  "latency_and_tokens": {
+    "total_prompt_tokens": 5296,
+    "total_completion_tokens": 1802,
+    "latency_ms_p50": 22551.77,
+    "latency_ms_p95": 40112.45
+  },
+  "per_question": [
+    {
+      "question_id": "RDEV-01",
+      "query_category": "exact_identifier",
+      "abstained": false,
+      "expected_abstention": false,
+      "citation_valid": true,
+      "claims_count": 2,
+      "supported_claims_count": 2,
+      "rejected_citations_count": 0,
+      "latency_ms": 40112.45,
+      "outcome": "grounded"
+    },
+    {
+      "question_id": "RDEV-02",
+      "query_category": "exact_identifier",
+      "abstained": false,
+      "expected_abstention": false,
+      "citation_valid": true,
+      "claims_count": 2,
+      "supported_claims_count": 2,
+      "rejected_citations_count": 0,
+      "latency_ms": 22771.99,
+      "outcome": "grounded"
+    },
+    {
+      "question_id": "RDEV-03",
+      "query_category": "technical_terminology",
+      "abstained": false,
+      "expected_abstention": false,
+      "citation_valid": true,
+      "claims_count": 3,
+      "supported_claims_count": 3,
+      "rejected_citations_count": 0,
+      "latency_ms": 22391.39,
+      "outcome": "grounded"
+    },
+    {
+      "question_id": "RDEV-04",
+      "query_category": "technical_terminology",
+      "abstained": false,
+      "expected_abstention": false,
+      "citation_valid": true,
+      "claims_count": 3,
+      "supported_claims_count": 3,
+      "rejected_citations_count": 0,
+      "latency_ms": 26115.49,
+      "outcome": "grounded"
+    },
+    {
+      "question_id": "RDEV-05",
+      "query_category": "technical_terminology",
+      "abstained": false,
+      "expected_abstention": false,
+      "citation_valid": true,
+      "claims_count": 3,
+      "supported_claims_count": 3,
+      "rejected_citations_count": 0,
+      "latency_ms": 31719.1,
+      "outcome": "grounded"
+    },
+    {
+      "question_id": "RDEV-06",
+      "query_category": "technical_terminology",
+      "abstained": false,
+      "expected_abstention": false,
+      "citation_valid": true,
+      "claims_count": 2,
+      "supported_claims_count": 2,
+      "rejected_citations_count": 0,
+      "latency_ms": 22712.15,
+      "outcome": "grounded"
+    },
+    {
+      "question_id": "RDEV-07",
+      "query_category": "missing_or_contradictory_evidence",
+      "abstained": false,
+      "expected_abstention": false,
+      "citation_valid": true,
+      "claims_count": 2,
+      "supported_claims_count": 2,
+      "rejected_citations_count": 0,
+      "latency_ms": 18410.85,
+      "outcome": "grounded"
+    },
+    {
+      "question_id": "RDEV-08",
+      "query_category": "insufficient_evidence_abstention",
+      "abstained": true,
+      "expected_abstention": true,
+      "citation_valid": true,
+      "claims_count": 0,
+      "supported_claims_count": 0,
+      "rejected_citations_count": 0,
+      "latency_ms": 978.87,
+      "outcome": "abstained"
+    },
+    {
+      "question_id": "RDEV-09",
+      "query_category": "insufficient_evidence_abstention",
+      "abstained": true,
+      "expected_abstention": true,
+      "citation_valid": true,
+      "claims_count": 0,
+      "supported_claims_count": 0,
+      "rejected_citations_count": 0,
+      "latency_ms": 1518.87,
+      "outcome": "abstained"
+    },
+    {
+      "question_id": "RDEV-10",
+      "query_category": "insufficient_evidence_abstention",
+      "abstained": true,
+      "expected_abstention": true,
+      "citation_valid": true,
+      "claims_count": 0,
+      "supported_claims_count": 0,
+      "rejected_citations_count": 0,
+      "latency_ms": 1473.47,
+      "outcome": "abstained"
+    }
+  ]
+}

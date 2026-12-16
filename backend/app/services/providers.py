@@ -229,7 +229,8 @@ class OllamaLLMProvider:
             "model": self.model_name,
             "stream": False,
             "format": "json",
-            "options": {"temperature": 0.0, "num_ctx": 8192},
+            "keep_alive": "10m",
+            "options": {"temperature": 0.0, "num_ctx": 3072, "num_predict": 420},
             "messages": [
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},

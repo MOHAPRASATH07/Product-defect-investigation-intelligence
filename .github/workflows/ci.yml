@@ -8,6 +8,34 @@ on:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_postgres_admin_pw
+          POSTGRES_DB: sqip
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d sqip"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      APP_ENV: test
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ci_postgres_admin_pw
+      POSTGRES_DB: sqip
+      MIGRATOR_DB_USER: sqip_migrator
+      MIGRATOR_DB_PASSWORD: ci_migrator_test_password_987
+      APP_DB_USER: sqip_app
+      APP_DB_PASSWORD: ci_app_test_password_987
+      MIGRATOR_DATABASE_URL: postgresql+psycopg://sqip_migrator:ci_migrator_test_password_987@127.0.0.1:5432/sqip
+      DATABASE_URL: postgresql+psycopg://sqip_app:ci_app_test_password_987@127.0.0.1:5432/sqip
+      JWT_SECRET_KEY: ci-ephemeral-signing-key-not-used-in-prod-9876543210
+      SQIP_RUN_LIVE_DB_TESTS: "1"
+      SQIP_REQUIRE_LIVE_DB_TESTS: "1"
     defaults:
       run:
         working-directory: backend
@@ -18,10 +46,47 @@ jobs:
           python-version: "3.12"
       - name: Install backend dependencies
         run: pip install -r requirements.txt
+      - name: Initialize PostgreSQL roles and pgvector
+        run: |
+          python - << 'PY'
+          import os, psycopg
+          conn = psycopg.connect(
+              f"postgresql://{os.environ['POSTGRES_USER']}:{os.environ['POSTGRES_PASSWORD']}@127.0.0.1:5432/{os.environ['POSTGRES_DB']}",
+              autocommit=True,
+          )
+          with conn.cursor() as cur:
+              cur.execute("CREATE EXTENSION IF NOT EXISTS vector;")
+              cur.execute("CREATE EXTENSION IF NOT EXISTS pgcrypto;")
+              cur.execute(
+                  "DO $$ BEGIN "
+                  "IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'sqip_migrator') THEN "
+                  f"CREATE ROLE sqip_migrator LOGIN PASSWORD '{os.environ['MIGRATOR_DB_PASSWORD']}' NOSUPERUSER NOCREATEDB NOCREATEROLE; "
+                  "END IF; "
+                  "IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'sqip_app') THEN "
+                  f"CREATE ROLE sqip_app LOGIN PASSWORD '{os.environ['APP_DB_PASSWORD']}' NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS; "
+                  "END IF; "
+                  "END $$;"
+              )
+              cur.execute("GRANT CONNECT ON DATABASE sqip TO sqip_migrator;")
+              cur.execute("GRANT CONNECT ON DATABASE sqip TO sqip_app;")
+              cur.execute("GRANT ALL ON SCHEMA public TO sqip_migrator;")
+              cur.execute("GRANT USAGE ON SCHEMA public TO sqip_app;")
+              cur.execute(
+                  "ALTER DEFAULT PRIVILEGES FOR ROLE sqip_migrator IN SCHEMA public "
+                  "GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO sqip_app;"
+              )
+              cur.execute(
+                  "ALTER DEFAULT PRIVILEGES FOR ROLE sqip_migrator IN SCHEMA public "
+                  "GRANT USAGE, SELECT ON SEQUENCES TO sqip_app;"
+              )
+          conn.close()
+          PY
+      - name: Run Alembic migrations
+        run: alembic upgrade head
       - name: Lint with Ruff
         run: ruff check app tests migrations scripts
-      - name: Run foundation unit tests
-        run: pytest
+      - name: Run complete backend & live PostgreSQL test suite (forbids skips)
+        run: pytest -v
 
   frontend:
     runs-on: ubuntu-latest
@@ -35,5 +100,9 @@ jobs:
           node-version: "22"
       - name: Install frontend dependencies
         run: npm ci
-      - name: Typecheck and build
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Run automated frontend tests
+        run: npm run test
+      - name: Production build
         run: npm run build

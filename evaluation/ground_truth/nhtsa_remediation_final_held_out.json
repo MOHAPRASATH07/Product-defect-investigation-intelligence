@@ -1,0 +1,179 @@
+{
+  "dataset_name": "SQIP Remediation Phase C Final Independently Annotated Held-Out Set",
+  "provenance_policy": "Fresh untouched held-out benchmark constructed from genuine NHTSA complaints in public-nhtsa-demo completely disjoint from nhtsa_eval_questions.json, nhtsa_m7_fresh_held_out.json, and nhtsa_remediation_dev.json. Frozen prior to Phase C optimization.",
+  "disjoint_record_clusters": [
+    "2052359",
+    "2052360",
+    "2052361",
+    "2052362",
+    "2052369",
+    "2052370",
+    "2052383",
+    "2052384",
+    "2052392",
+    "2052393",
+    "2052394",
+    "2052396",
+    "2052414",
+    "2052415",
+    "2052416",
+    "2052417",
+    "2052449",
+    "2052450",
+    "2052451"
+  ],
+  "questions": [
+    {
+      "question_id": "RFIN-01",
+      "split": "remediation_final_held_out",
+      "query_category": "exact_identifier",
+      "question_text": "Ford Engine Fault Service Now wrench signal hard to apply brakes 2052449",
+      "required_filters": {},
+      "expected_record_ids": ["2052449", "2052450", "2052451"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"2052449": 2, "2052450": 2, "2052451": 2},
+      "reference_facts": [
+        "Complaints 2052449/2052450/2052451 report Engine Fault Service Now wrench signal and extreme brake pedal effort needed to stop."
+      ]
+    },
+    {
+      "question_id": "RFIN-02",
+      "split": "remediation_final_held_out",
+      "query_category": "exact_identifier",
+      "question_text": "Kia Check Hybrid system Stop safely random flashing dashboard lights 2052383",
+      "required_filters": {},
+      "expected_record_ids": ["2052383", "2052384"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"2052383": 2, "2052384": 2},
+      "reference_facts": [
+        "Complaints 2052383/2052384 describe Check Hybrid system Stop safely warnings and flashing lights forcing stops."
+      ]
+    },
+    {
+      "question_id": "RFIN-03",
+      "split": "remediation_final_held_out",
+      "query_category": "technical_terminology",
+      "question_text": "2025 Honda CR-V driver side rear view mirror glass violently vibrating above 35 mph",
+      "required_filters": {},
+      "expected_record_ids": ["2052369", "2052370"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"2052369": 2, "2052370": 2},
+      "reference_facts": [
+        "Complaints 2052369/2052370 report severe driver-side rearview mirror vibration above 35-45 mph on a 2025 Honda CR-V."
+      ]
+    },
+    {
+      "question_id": "RFIN-04",
+      "split": "remediation_final_held_out",
+      "query_category": "technical_terminology",
+      "question_text": "drivetrain shuddering attempting to lurch forward at stop light requiring extra brake pressure",
+      "required_filters": {},
+      "expected_record_ids": ["2052359", "2052360", "2052361"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"2052359": 2, "2052360": 2, "2052361": 2},
+      "reference_facts": [
+        "Ford complaints 2052359/2052360/2052361 report jerking, drivetrain shuddering, and lurching forward at stop lights."
+      ]
+    },
+    {
+      "question_id": "RFIN-05",
+      "split": "remediation_final_held_out",
+      "query_category": "technical_terminology",
+      "question_text": "Acura TSX Wagon windshield passenger side A-pillar trim flew off at highway speed",
+      "required_filters": {},
+      "expected_record_ids": ["2052414"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"2052414": 2},
+      "reference_facts": [
+        "Complaint 2052414 describes passenger-side A-pillar trim detaching from an Acura TSX Wagon at highway speed."
+      ]
+    },
+    {
+      "question_id": "RFIN-06",
+      "split": "remediation_final_held_out",
+      "query_category": "technical_terminology",
+      "question_text": "zero airbags deployed in interstate five total loss collision into box truck",
+      "required_filters": {},
+      "expected_record_ids": ["2052392", "2052393", "2052394"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"2052392": 2, "2052393": 2, "2052394": 2},
+      "reference_facts": [
+        "Honda complaints 2052392/2052393/2052394 describe zero airbag deployment in a total-loss interstate collision."
+      ]
+    },
+    {
+      "question_id": "RFIN-07",
+      "split": "remediation_final_held_out",
+      "query_category": "missing_or_contradictory_evidence",
+      "question_text": "delay engaging drive drivetrain power truck rolled back into bumper 2052415",
+      "required_filters": {},
+      "expected_record_ids": ["2052415", "2052416", "2052417"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"2052415": 2, "2052416": 2, "2052417": 2},
+      "reference_facts": [
+        "Complaints 2052415/2052416/2052417 describe delayed drivetrain power after engaging drive causing rollback; root cause and supplier identity are Unknown / Not Present in Source."
+      ]
+    },
+    {
+      "question_id": "RFIN-08",
+      "split": "remediation_final_held_out",
+      "query_category": "missing_or_contradictory_evidence",
+      "question_text": "Ford exterior A-pillar dealership response out of pocket no parts resolved 2052362",
+      "required_filters": {},
+      "expected_record_ids": ["2052362"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"2052362": 2},
+      "reference_facts": [
+        "Complaint 2052362 notes contradictory dealership responses regarding missing parts versus out-of-pocket repair for exterior A-pillar."
+      ]
+    },
+    {
+      "question_id": "RFIN-09",
+      "split": "remediation_final_held_out",
+      "query_category": "insufficient_evidence_abstention",
+      "question_text": "Inspect NHTSA recall 77K777000 magnesium steering column spline torque audit",
+      "required_filters": {},
+      "expected_record_ids": [],
+      "expected_document_filenames": [],
+      "graded_relevance": {},
+      "known_limitations": "Non-existent campaign identifier 77K777000 absent from corpus.",
+      "reference_facts": ["Must abstain when queried campaign identifier does not exist."]
+    },
+    {
+      "question_id": "RFIN-10",
+      "split": "remediation_final_held_out",
+      "query_category": "insufficient_evidence_abstention",
+      "question_text": "Biopharmaceutical cryogenic lyophilizer bioreactor sterile filtration validation protocol",
+      "required_filters": {},
+      "expected_record_ids": [],
+      "expected_document_filenames": [],
+      "graded_relevance": {},
+      "known_limitations": "Completely out-of-domain biopharma topic with zero supporting NHTSA records.",
+      "reference_facts": ["Must abstain cleanly on out-of-domain query."]
+    },
+    {
+      "question_id": "RFIN-11",
+      "split": "remediation_final_held_out",
+      "query_category": "insufficient_evidence_abstention",
+      "question_text": "Offshore wind turbine superconducting nacelle yaw bearing lubrication specification",
+      "required_filters": {},
+      "expected_record_ids": [],
+      "expected_document_filenames": [],
+      "graded_relevance": {},
+      "known_limitations": "Completely out-of-domain energy topic with zero supporting NHTSA records.",
+      "reference_facts": ["Must abstain cleanly on out-of-domain query."]
+    },
+    {
+      "question_id": "RFIN-12",
+      "split": "remediation_final_held_out",
+      "query_category": "insufficient_evidence_abstention",
+      "question_text": "Was an internal factory CAPA effectiveness verification signed off for Honda backup camera or Ford 2052396?",
+      "required_filters": {},
+      "expected_record_ids": ["2052396"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"2052396": 1},
+      "known_limitations": "Complaint 2052396 has no internal factory CAPA verification audit.",
+      "reference_facts": ["Must abstain from confirming internal CAPA verification."]
+    }
+  ]
+}

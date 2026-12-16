@@ -1,0 +1,147 @@
+{
+  "dataset_name": "SQIP Remediation Phase C Development Set (Disjoint Genuine NHTSA Complaints)",
+  "provenance_policy": "Constructed strictly from unused genuine NHTSA complaints in public-nhtsa-demo, disjoint from nhtsa_eval_questions.json, nhtsa_m7_fresh_held_out.json, and nhtsa_remediation_final_held_out.json.",
+  "disjoint_record_clusters": [
+    "2052350",
+    "2052351",
+    "2052410",
+    "2052329",
+    "2052334",
+    "2052335",
+    "2052338",
+    "2052339",
+    "2052347",
+    "2052348",
+    "2052354",
+    "2052355"
+  ],
+  "questions": [
+    {
+      "question_id": "RDEV-01",
+      "split": "remediation_dev",
+      "query_category": "exact_identifier",
+      "question_text": "Complaint 2052350 2025 Honda Ridgeline Black Edition Auto High Beam Headlight",
+      "required_filters": {},
+      "expected_record_ids": ["2052350", "2052351"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"2052350": 2, "2052351": 2},
+      "reference_facts": [
+        "Complaints 2052350/2052351 report improper functioning of the Auto High Beam Headlight feature on a 2025 Honda Ridgeline Black Edition."
+      ]
+    },
+    {
+      "question_id": "RDEV-02",
+      "split": "remediation_dev",
+      "query_category": "exact_identifier",
+      "question_text": "Honda Pilot previous recall 20V439000 T89 infotainment system recurring 2052347",
+      "required_filters": {},
+      "expected_record_ids": ["2052347", "2052348"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"2052347": 2, "2052348": 2},
+      "reference_facts": [
+        "Complaints 2052347/2052348 describe infotainment issues recurring on a Honda Pilot after prior recall 20V439000 / T89 repair."
+      ]
+    },
+    {
+      "question_id": "RDEV-03",
+      "split": "remediation_dev",
+      "query_category": "technical_terminology",
+      "question_text": "Honda very stiff steering hard to keep car straight wanders in lane 400 miles",
+      "required_filters": {},
+      "expected_record_ids": ["2052410"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"2052410": 2},
+      "reference_facts": [
+        "Complaint 2052410 reports very stiff steering causing lane wandering at 400 miles on a Honda vehicle."
+      ]
+    },
+    {
+      "question_id": "RDEV-04",
+      "split": "remediation_dev",
+      "query_category": "technical_terminology",
+      "question_text": "Mercedes braking pulls car hard off road rear subframe rusted control arms",
+      "required_filters": {},
+      "expected_record_ids": ["2052334", "2052335"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"2052334": 2, "2052335": 2},
+      "reference_facts": [
+        "Mercedes-Benz complaints 2052334/2052335 document hard pulling off the road when braking with rusted rear subframe and loose control arms."
+      ]
+    },
+    {
+      "question_id": "RDEV-05",
+      "split": "remediation_dev",
+      "query_category": "technical_terminology",
+      "question_text": "Ford Escape slight coolant intrusion requiring new short block engine",
+      "required_filters": {},
+      "expected_record_ids": ["2052338", "2052339"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"2052338": 2, "2052339": 2},
+      "reference_facts": [
+        "Complaints 2052338/2052339 describe a Ford Escape diagnosed with slight coolant intrusion requiring a short block engine replacement."
+      ]
+    },
+    {
+      "question_id": "RDEV-06",
+      "split": "remediation_dev",
+      "query_category": "technical_terminology",
+      "question_text": "2018 Honda Pilot auto start stop feature failing to engage when brake released",
+      "required_filters": {},
+      "expected_record_ids": ["2052329"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"2052329": 2},
+      "reference_facts": [
+        "Complaint 2052329 reports auto start failing to engage when brake is released on a 2018 Honda Pilot."
+      ]
+    },
+    {
+      "question_id": "RDEV-07",
+      "split": "remediation_dev",
+      "query_category": "missing_or_contradictory_evidence",
+      "question_text": "Ford loses power while driving no throttle response requiring restart 2052354",
+      "required_filters": {},
+      "expected_record_ids": ["2052354", "2052355"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"2052354": 2, "2052355": 2},
+      "reference_facts": [
+        "Complaints 2052354/2052355 report loss of throttle response requiring restart with no warning light or stored codes; official recall and root cause are Unknown / Not Present in Source."
+      ]
+    },
+    {
+      "question_id": "RDEV-08",
+      "split": "remediation_dev",
+      "query_category": "insufficient_evidence_abstention",
+      "question_text": "Summarize NHTSA campaign 88X888000 hydraulic brake caliper titanium spring",
+      "required_filters": {},
+      "expected_record_ids": [],
+      "expected_document_filenames": [],
+      "graded_relevance": {},
+      "known_limitations": "Non-existent campaign identifier 88X888000 absent from corpus.",
+      "reference_facts": ["Must abstain when queried campaign identifier is absent."]
+    },
+    {
+      "question_id": "RDEV-09",
+      "split": "remediation_dev",
+      "query_category": "insufficient_evidence_abstention",
+      "question_text": "Aviation turbine blade thermal barrier ceramic coating spallation inspection",
+      "required_filters": {},
+      "expected_record_ids": [],
+      "expected_document_filenames": [],
+      "graded_relevance": {},
+      "known_limitations": "Completely out-of-domain aviation topic with zero matching NHTSA records.",
+      "reference_facts": ["Must abstain on out-of-domain query."]
+    },
+    {
+      "question_id": "RDEV-10",
+      "split": "remediation_dev",
+      "query_category": "insufficient_evidence_abstention",
+      "question_text": "Did a 30-day CAPA effectiveness audit confirm zero recurrence for Mercedes rear subframe 2052334?",
+      "required_filters": {},
+      "expected_record_ids": ["2052334", "2052335"],
+      "expected_document_filenames": [],
+      "graded_relevance": {"2052334": 1, "2052335": 1},
+      "known_limitations": "Public NHTSA complaint has no internal factory CAPA effectiveness audit.",
+      "reference_facts": ["Must abstain cleanly."]
+    }
+  ]
+}

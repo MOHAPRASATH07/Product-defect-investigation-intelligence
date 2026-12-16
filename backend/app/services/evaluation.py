@@ -85,6 +85,8 @@ def _evaluate_rankings(
     top_k: int,
 ) -> tuple[dict[str, Any], float, float]:
     precisions: list[float] = []
+    returned_precisions: list[float] = []
+    returned_counts: list[int] = []
     recalls: list[float] = []
     mrrs: list[float] = []
     ndcgs: list[float] = []
@@ -121,6 +123,8 @@ def _evaluate_rankings(
 
         relevant_hits = sum(1 for it in top_items if (expected_all & _match_keys(it)))
         precisions.append(relevant_hits / max(1, top_k))
+        returned_precisions.append(relevant_hits / len(top_items) if top_items else 0.0)
+        returned_counts.append(len(top_items))
         recalls.append(len(recovered_targets) / max(1, len(expected_all)))
         mrrs.append((1.0 / hit_positions[0]) if hit_positions else 0.0)
 
@@ -139,6 +143,12 @@ def _evaluate_rankings(
     metrics = {
         "questions_evaluated": len(questions),
         "precision_at_k": round(statistics.mean(precisions), 4) if precisions else 0.0,
+        "returned_precision": (
+            round(statistics.mean(returned_precisions), 4) if returned_precisions else 0.0
+        ),
+        "avg_returned_k": (
+            round(statistics.mean(returned_counts), 2) if returned_counts else 0.0
+        ),
         "recall_at_k": round(statistics.mean(recalls), 4) if recalls else 0.0,
         "mrr": round(statistics.mean(mrrs), 4) if mrrs else 0.0,
         "ndcg_at_k": round(statistics.mean(ndcgs), 4) if ndcgs else 0.0,

@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+import logging
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
+from app.core.config import get_settings
+from app.core.rate_limit import auth_rate_limiter
 from app.core.security import Role, create_access_token, hash_password, verify_password
 from app.db.session import get_db, set_user_context
 from app.models.membership import Membership
@@ -24,6 +27,30 @@ from app.schemas.auth import (
 )
 
 router = APIRouter(tags=["auth"])
+security_logger = logging.getLogger("sqip.security")
+
+
+def _extract_client_ip(request: Request) -> str:
+    # Do not trust raw X-Forwarded-For without a configured trusted proxy allowlist
+    # to avoid trivial client-header spoofing of rate-limit buckets.
+    if request.client and request.client.host:
+        return request.client.host
+    return "unknown"
+
+
+def _enforce_rate_limit(key: str, *, max_attempts: int, window_seconds: int, route: str) -> None:
+    allowed, retry_after = auth_rate_limiter.check_and_consume(
+        key,
+        max_attempts=max_attempts,
+        window_seconds=window_seconds,
+    )
+    if not allowed:
+        security_logger.warning("auth.rate_limited route=%s key=%s", route, key)
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many authentication attempts. Please retry later.",
+            headers={"Retry-After": str(retry_after)},
+        )
 
 
 def _fetch_user_memberships(db: Session, user: User) -> list[MembershipSummary]:
@@ -53,9 +80,18 @@ def _fetch_user_memberships(db: Session, user: User) -> list[MembershipSummary]:
     status_code=status.HTTP_201_CREATED,
 )
 def register(
+    request: Request,
     payload: RegisterRequest,
     db: Annotated[Session, Depends(get_db)],
 ) -> AuthTokenResponse:
+    settings = get_settings()
+    client_ip = _extract_client_ip(request)
+    _enforce_rate_limit(
+        f"register:ip:{client_ip}",
+        max_attempts=settings.auth_register_ip_rate_limit_attempts,
+        window_seconds=settings.auth_rate_limit_window_seconds,
+        route="register",
+    )
     normalized_email = payload.email.strip().lower()
     existing = db.execute(
         select(User).where(User.email == normalized_email)
@@ -86,10 +122,25 @@ def register(
 
 @router.post("/auth/login", response_model=AuthTokenResponse)
 def login(
+    request: Request,
     payload: LoginRequest,
     db: Annotated[Session, Depends(get_db)],
 ) -> AuthTokenResponse:
+    settings = get_settings()
+    client_ip = _extract_client_ip(request)
     normalized_email = payload.email.strip().lower()
+    _enforce_rate_limit(
+        f"login:ip:{client_ip}",
+        max_attempts=settings.auth_login_ip_rate_limit_attempts,
+        window_seconds=settings.auth_rate_limit_window_seconds,
+        route="login_ip",
+    )
+    _enforce_rate_limit(
+        f"login:acct:{client_ip}:{normalized_email}",
+        max_attempts=settings.auth_login_account_rate_limit_attempts,
+        window_seconds=settings.auth_rate_limit_window_seconds,
+        route="login_account",
+    )
     user = db.execute(
         select(User).where(User.email == normalized_email)
     ).scalar_one_or_none()
@@ -103,6 +154,8 @@ def login(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="User account is inactive",
         )
+
+    auth_rate_limiter.reset_key(f"login:acct:{client_ip}:{normalized_email}")
 
     set_user_context(db, user.id)
     memberships = _fetch_user_memberships(db, user)

@@ -21,6 +21,8 @@ from app.models.audit_event import AuditEvent
 from app.schemas.assistant import AssistantQueryRequest
 from app.services.assistant import (
     CAUSAL_CLAIM_RE,
+    VerifiedCausalEdgeInfo,
+    _causal_claim_matches_edge,
     _extract_identifiers,
     _ident_present_in_evidence,
     _normalize_ident_text,
@@ -112,8 +114,90 @@ def test_identifier_extraction_normalization_and_causal_regex() -> None:
     assert CAUSAL_CLAIM_RE.search("Rollaway was caused by pawl fatigue.") is not None
     assert CAUSAL_CLAIM_RE.search("Coolant leak resulted from cylinder defect.") is not None
     assert CAUSAL_CLAIM_RE.search("Confirmed root cause on rear axle.") is not None
+    assert CAUSAL_CLAIM_RE.search("Failure occurred because of fractured pin.") is not None
+    assert CAUSAL_CLAIM_RE.search("Defect was attributable to caliper seal wear.") is not None
     assert (
         CAUSAL_CLAIM_RE.search("Notice describes power sliding door auto-reverse defect.") is None
+    )
+
+
+def test_adversarial_causal_spo_direction_phrases_and_provenance() -> None:
+    """Reject wrong-component identifierless claims, flipped direction, & newly matched phrases."""
+    edge = VerifiedCausalEdgeInfo(
+        edge_id=uuid.uuid4(),
+        source_type="component",
+        source_id=uuid.uuid4(),
+        source_label="Power Sliding Door Motor Control Module (83870-R0004)",
+        target_label="Auto-reverse threshold software parameter error",
+        evidence_excerpt="Human review of 23V236000 confirmed door module threshold parameter",
+        terms=frozenset(
+            {
+                "power",
+                "sliding",
+                "door",
+                "motor",
+                "control",
+                "module",
+                "auto",
+                "reverse",
+                "threshold",
+                "software",
+                "parameter",
+                "error",
+            }
+        ),
+        identifiers=frozenset({"23V236000", "83870R0004"}),
+        source_identifiers=frozenset({"83870R0004"}),
+        subject_terms=frozenset({"power", "sliding", "door", "motor", "control", "module"}),
+        object_terms=frozenset(
+            {"auto", "reverse", "threshold", "software", "parameter", "error"}
+        ),
+        strict_object_terms=frozenset(
+            {"auto", "reverse", "threshold", "software", "parameter", "error"}
+        ),
+        object_identifiers=frozenset({"23V236000"}),
+    )
+
+    assert _causal_claim_matches_edge(
+        "Sliding door motor control module 23V236000 failed due to auto-reverse threshold "
+        "software parameter error.",
+        edge,
+    )
+    assert _causal_claim_matches_edge(
+        "Auto-reverse threshold software parameter error caused the sliding door module failure.",
+        edge,
+    )
+    assert _causal_claim_matches_edge(
+        "Power sliding door failure occurred because of auto-reverse threshold software "
+        "parameter error.",
+        edge,
+    )
+    assert _causal_claim_matches_edge(
+        "Power sliding door defect was attributable to auto-reverse threshold software "
+        "parameter error.",
+        edge,
+    )
+
+    # Adversarial bypass cases MUST all be rejected
+    assert not _causal_claim_matches_edge(
+        "The root cause was a brake caliper software threshold failure.",
+        edge,
+    )
+    assert not _causal_claim_matches_edge(
+        "Brake caliper assembly failed because of auto-reverse threshold software parameter.",
+        edge,
+    )
+    assert not _causal_claim_matches_edge(
+        "Auto-reverse threshold parameter error was caused by sliding door module.",
+        edge,
+    )
+    assert not _causal_claim_matches_edge(
+        "The root cause of 22V796000 was auto-reverse threshold software parameter error.",
+        edge,
+    )
+    assert not _causal_claim_matches_edge(
+        "The root cause of 23V236000 was fractured brake caliper piston seal.",
+        edge,
     )
 
 
@@ -467,6 +551,47 @@ def test_m7_regression_causal_provenance_structural_vs_causal_and_missing_reclas
             assert bad_subj.citation_valid is False
             assert bad_subj.outcome == "rejected_citation_guard"
             assert bad_subj.claims == []
+
+            # Adversarial bypass regressions against confirmed edge:
+            # identifierless wrong component, reversed cause/effect, & because-of/attributable-to
+            for adv_stmt in (
+                f"The root cause was a brake caliper software threshold failure [{inv_ev_code}].",
+                "ESP control unit software threshold parameter error was caused by "
+                f"Sprinter parameter review [{inv_ev_code}].",
+                "Brake caliper fault occurred because of ESP software threshold "
+                f"parameter [{inv_ev_code}].",
+                "Steering rack failure was attributable to ESP control unit threshold "
+                f"parameter [{inv_ev_code}].",
+            ):
+                set_tenant_context(db, uuid.UUID(org_id))
+                adv_res = query_investigation_assistant(
+                    db,
+                    organization_id=uuid.UUID(org_id),
+                    actor_id=None,
+                    payload=AssistantQueryRequest(
+                        query="Internal 8D Sprinter ESP parameter review"
+                    ),
+                    llm_provider_override=RegressionProbeLLM(
+                        {
+                            "summary": adv_stmt,
+                            "claims": [
+                                {
+                                    "statement": adv_stmt,
+                                    "evidence_codes": [inv_ev_code],
+                                    "claim_kind": "documented_fact",
+                                }
+                            ],
+                            "contradictions": [],
+                            "missing_evidence": [],
+                            "abstained": False,
+                            "abstention_reason": None,
+                        }
+                    ),
+                )
+                db.commit()
+                assert adv_res.citation_valid is False, adv_stmt
+                assert adv_res.outcome == "rejected_citation_guard", adv_stmt
+                assert adv_res.claims == [], adv_stmt
 
             # Deliberate abstention: non-existent queried ID (even with generic words) & off-domain
             set_tenant_context(db, uuid.UUID(org_id))

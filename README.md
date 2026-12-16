@@ -5,8 +5,8 @@ An evidence-traceable platform for importing, connecting, searching, and investi
 ## Core Principles
 
 - **Zero Synthetic Business Data:** No fabricated suppliers, incidents, root causes, CAPAs, or verification outcomes. Missing company-specific fields remain `Unknown` / `Not Present in Source`.
-- **Two-Role PostgreSQL RLS:** `sqip_migrator` owns tables and runs Alembic migrations; `sqip_app` (`NOSUPERUSER NOBYPASSRLS`) runs application queries under `FORCE ROW LEVEL SECURITY` and transaction-scoped `SET LOCAL app.current_organization_id`.
-- **Incremental Milestones:** Built milestone-by-milestone per [`docs/phase-4-engineering.md`](docs/phase-4-engineering.md).
+- **Two-Role PostgreSQL RLS & Runtime Hardening:** `sqip_migrator` owns tables and runs Alembic migrations; `sqip_app` (`NOSUPERUSER NOBYPASSRLS`) runs application queries under `FORCE ROW LEVEL SECURITY` and transaction-scoped `SET LOCAL app.current_organization_id`. Non-development deployments (`APP_ENV` outside `development`/`dev`/`test`) fail closed if strong secrets or runtime credentials are omitted or left as placeholders.
+- **Incremental Milestones & Scope Honesty:** Built per [`docs/phase-4-engineering.md`](docs/phase-4-engineering.md). Currently demonstrated on curated public NHTSA records; internal factory CAPA effectiveness and customer-specific workflows remain unverified until authorized company data is onboarded (**not production-ready**).
 
 ## Documentation
 
@@ -53,7 +53,7 @@ backend\.venv\Scripts\Activate.ps1
 pip install -r backend\requirements.txt
 cd backend
 alembic upgrade head
-$env:SQIP_RUN_LIVE_DB_TESTS="1"; pytest
+$env:SQIP_RUN_LIVE_DB_TESTS="1"; $env:SQIP_REQUIRE_LIVE_DB_TESTS="1"; pytest -v
 uvicorn app.main:app --reload --port 8000
 ```
 
@@ -67,15 +67,19 @@ cd backend
 .\.venv\Scripts\python.exe -u scripts/run_m7_rag_eval.py --gt evaluation/ground_truth/nhtsa_eval_questions.json --split held_out_test --out evaluation/reports/m7_regression_eval.json
 ```
 
-### 6. Frontend Setup & Build
+### 6. Frontend Setup, Tests & Build
 ```powershell
 cd frontend
 npm install
+npm run typecheck
+npm run test
 npm run build
 npm run dev
 ```
 
-Open `http://localhost:5173` to access the full 17-screen workspace (Screen 2 Overview, Data Onboarding, Quality Records, 8D Investigations, Historical Search, Evidence Graph, Investigation Assistant, Team/Settings, and Audit History).
+Open `http://localhost:5173` to access the consolidated React workspace (**9 primary navigation views**: Overview, Quality Records, Investigations (8D with embedded Effectiveness Verification), Evidence Graph, Historical Search, Investigation Assistant, Data Onboarding, Team & Settings, and Audit History — plus Authentication, Workspace Creation, and System Health).
 
-### 7. Verification Reports
-- [`docs/verification/`](docs/verification/) contains step-by-step live verification logs across **Milestones 0 through 8**.
+### 7. Capability Boundaries & Verification Reports
+- **Verified (Public NHTSA Demo):** Auth/RBAC + rate limiting, PostgreSQL `FORCE RLS` tenant isolation, schema-mapped CSV/XLSX/text-PDF onboarding, SQL Overview metrics, provenance-tracked Evidence Graph, hybrid+rerank search, and citation-guarded RAG investigation summaries.
+- **Not Yet Verified / Out of MVP Scope:** Real company factory NCR/SCAR/CAPA exports, scanned-PDF Tesseract OCR execution, defect-image retrieval (`FR-19`), and production hosted deployment hardening (`FR-20`). Not production-ready.
+- [`docs/verification/`](docs/verification/) contains verification logs, [`final-release-audit.md`](docs/verification/final-release-audit.md), and [`remediation-report.md`](docs/verification/remediation-report.md).

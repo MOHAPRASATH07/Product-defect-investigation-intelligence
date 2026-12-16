@@ -37,7 +37,7 @@ from app.services.evaluation import DEFAULT_GT_PATH
 from app.services.providers import LLMProvider, get_llm_provider
 from app.services.retrieval import search_organization_evidence
 
-PROMPT_VERSION = "m7-rag-v2"
+PROMPT_VERSION = "m7-rag-v4"
 
 EV_CODE_RE = re.compile(r"\bEV-\d{4}\b", re.IGNORECASE)
 TOKEN_RE = re.compile(r"[a-z0-9]{4,}", re.IGNORECASE)
@@ -73,11 +73,43 @@ CAUSAL_CLAIM_RE = re.compile(
     r"|(?:the\s+|a\s+)?root\s+cause\s+(?:of\b|was\b|is\b|were\b|are\b|has\s+been\b)"
     r"|root\s+cause\s+was\s+confirmed"
     r"|caused\s+by"
+    r"|caused\s+(?:the|this|a|an|that)\b"
     r"|resulted\s+from"
-    r"|was\s+due\s+to"
+    r"|results\s+from"
+    r"|stemmed\s+from"
+    r"|stems\s+from"
+    r"|because\s+of"
+    r"|attributable\s+to"
+    r"|attributed\s+to"
+    r"|led\s+to"
+    r"|leads\s+to"
+    r"|triggered\s+(?:the|this|a|an|that)\b"
+    r"|due\s+to"
     r"|capa\s+(?:was\s+|is\s+)?(?:verified\s+)?effective"
     r"|verified\s+effective"
     r")\b",
+    re.IGNORECASE,
+)
+CAUSAL_TERM_RE = re.compile(r"[a-z0-9]{3,}", re.IGNORECASE)
+_BACKWARD_CAUSAL_CONNECTOR_RE = re.compile(
+    r"(?:\b(?:was|were|is|are|has\s+been|have\s+been|occurred|failed|happened|leaked|cracked|stalled|triggered)\s+)?"
+    r"\b(?:caused\s+by|resulted\s+from|results\s+from|stemmed\s+from|stems\s+from|"
+    r"because\s+of|attributable\s+to|attributed\s+to|due\s+to)\b",
+    re.IGNORECASE,
+)
+_FORWARD_CAUSAL_CONNECTOR_RE = re.compile(
+    r"\b(?:caused(?=\s+(?:the|this|a|an|that)\b)|led\s+to|leads\s+to|"
+    r"triggered(?=\s+(?:the|this|a|an|that)\b))\b",
+    re.IGNORECASE,
+)
+_COPULA_OF_CAUSE_RE = re.compile(
+    r"\broot\s+cause\s+of\s+(.+?)\s+(?:was|is|were|are|has\s+been)\s+(.+)$",
+    re.IGNORECASE,
+)
+_GENERIC_COPULA_CAUSE_RE = re.compile(
+    r"\b(?:root\s+cause(?:\s+was\s+confirmed)?|confirmed\s+(?:the\s+)?(?:root\s+)?cause|"
+    r"established\s+(?:the\s+)?(?:root\s+)?cause|traced)\b"
+    r"(?:\s+(?:was|is|were|are|as|to))?\s*(.+)$",
     re.IGNORECASE,
 )
 ABSENCE_GAP_RE = re.compile(
@@ -144,23 +176,68 @@ STOPWORDS = {
 }
 
 QUERY_META_STOPWORDS = STOPWORDS | {
+    "audit",
     "campaign",
     "campaigns",
+    "component",
+    "defect",
     "describe",
     "explain",
+    "feature",
     "find",
+    "inspection",
+    "issue",
     "locate",
+    "protocol",
+    "procedure",
+    "procedures",
     "show",
+    "specification",
+    "specifications",
     "summarize",
+    "system",
+    "warning",
 }
 CAUSAL_MECHANISM_STOPWORDS = STOPWORDS | {
+    "and",
+    "are",
+    "attributable",
+    "attributed",
+    "because",
+    "but",
+    "can",
     "cause",
     "caused",
     "confirmed",
+    "defect",
+    "due",
     "effective",
+    "failed",
+    "failure",
+    "for",
+    "had",
+    "happened",
+    "has",
+    "incident",
+    "incidents",
+    "into",
+    "leads",
+    "led",
+    "may",
+    "not",
+    "occurred",
+    "onto",
+    "per",
     "resulted",
+    "results",
     "root",
+    "stemmed",
+    "stems",
+    "the",
+    "triggered",
     "verified",
+    "via",
+    "was",
 }
 
 
@@ -177,39 +254,39 @@ class VerifiedCausalEdgeInfo:
     terms: frozenset[str]
     identifiers: frozenset[str]
     source_identifiers: frozenset[str]
+    subject_terms: frozenset[str] = frozenset()
+    object_terms: frozenset[str] = frozenset()
+    strict_object_terms: frozenset[str] = frozenset()
+    object_identifiers: frozenset[str] = frozenset()
 
 SYSTEM_PROMPT = """You are an evidence-traceable engineering investigation assistant.
 Rules you MUST obey strictly:
 1. Answer ONLY using the numbered [EV-xxxx] evidence items provided in the prompt. Never
 invent records, dates, part numbers, supplier names, or outcomes.
-2. NEVER state causal conclusions ("the root cause was", "caused by", "resulted from",
-"confirmed root cause", or "CAPA verified effective") unless an explicit CONFIRMED_AS or
-VERIFIED_BY record is present in the evidence. Frame unconfirmed defect findings strictly as
-documented notices or open hypotheses ("claim_kind": "hypothesis").
-3. Every single factual claim in "claims" MUST cite one or more exact [EV-xxxx] codes
-from the evidence package.
-4. Put genuine conflicting statements across or within records in "contradictions".
-Put absent, unspecified, or missing facts in "missing_evidence" as
-"<Item>: Unknown / Not Present in Source" — NEVER put missing info into "contradictions".
-5. If evidence is insufficient to answer the question safely, set "abstained": true
-and explain why in "abstention_reason".
+2. NEVER state causal conclusions or use causal connectors ("root cause", "caused by",
+"due to", "because of", "attributable to", "resulted from", "led to", "triggered",
+"CAPA verified effective") unless an explicit CONFIRMED_AS (causal=True, status=human_confirmed)
+or VERIFIED_BY link appears in Graph Links.
+Bad (forbidden): "...stalled due to X" or "...triggered code P0303" or "...caused by Y".
+Good (required): "Complaint [EV-0001] reports stalling when X occurred and code P0303 appeared."
+3. Keep output concise: 1-2 sentence "summary" and 1-3 direct factual claims in "claims",
+citing exact [EV-xxxx] codes (never combine two distinct vehicles into one incomplete citation).
+4. Put genuine conflicting statements in "contradictions". Put missing facts in "missing_evidence"
+as "<Item>: Unknown / Not Present in Source" — NEVER put missing info into "contradictions".
+5. If retrieved evidence lacks meaningful support for the query, set "abstained": true
+and state why.
 
-Respond strictly as a JSON object with this exact schema:
+Respond strictly as JSON:
 {
-  "summary": "Brief synthesis citing [EV-xxxx] tags",
+  "summary": "Brief grounded synthesis citing [EV-xxxx]",
   "claims": [
     {
-      "statement": "Specific factual statement grounded in cited evidence",
+      "statement": "Concise factual statement from cited evidence",
       "evidence_codes": ["EV-0001"],
       "claim_kind": "documented_fact"
     }
   ],
-  "contradictions": [
-    {
-      "description": "Conflicting source statement",
-      "evidence_codes": ["EV-0001"]
-    }
-  ],
+  "contradictions": [],
   "missing_evidence": ["Item: Unknown / Not Present in Source"],
   "abstained": false,
   "abstention_reason": null
@@ -335,31 +412,50 @@ def _load_verified_causal_and_capa_entities(
     causal_by_entity: dict[tuple[str, uuid.UUID], list[VerifiedCausalEdgeInfo]] = {}
     for edge in valid_edges:
         hyp = hyps_by_id.get(edge.target_id) if edge.target_type == "hypothesis" else None
-        full_cause_text = " ".join(
+        if edge.target_type == "hypothesis" and hyp is None:
+            continue
+        subject_text = edge.source_label or ""
+        mechanism_desc = hyp.description if hyp else (edge.target_label or "")
+        object_text = " ".join(
             p
             for p in (
-                edge.target_label or "",
-                hyp.description if hyp else "",
+                mechanism_desc,
                 edge.evidence_excerpt or "",
                 hyp.evidence_summary or "" if hyp else "",
             )
             if p
         )
-        mech_terms = frozenset(
+        subject_terms = frozenset(
             t.lower()
-            for t in TOKEN_RE.findall(full_cause_text)
+            for t in CAUSAL_TERM_RE.findall(subject_text)
             if t.lower() not in CAUSAL_MECHANISM_STOPWORDS
         )
+        object_terms = frozenset(
+            t.lower()
+            for t in CAUSAL_TERM_RE.findall(object_text)
+            if t.lower() not in CAUSAL_MECHANISM_STOPWORDS
+        )
+        strict_object_terms = frozenset(
+            t.lower()
+            for t in CAUSAL_TERM_RE.findall(mechanism_desc)
+            if t.lower() not in CAUSAL_MECHANISM_STOPWORDS
+        )
+        src_idents = frozenset(_extract_identifiers(subject_text))
+        obj_idents = frozenset(_extract_identifiers(object_text))
         edge_info = VerifiedCausalEdgeInfo(
             edge_id=edge.id,
             source_type=edge.source_type,
             source_id=edge.source_id,
-            source_label=edge.source_label or "",
-            target_label=hyp.description if hyp else (edge.target_label or ""),
+            source_label=subject_text,
+            target_label=mechanism_desc,
             evidence_excerpt=edge.evidence_excerpt or "",
-            terms=mech_terms,
-            identifiers=frozenset(_extract_identifiers(full_cause_text)),
-            source_identifiers=frozenset(_extract_identifiers(edge.source_label or "")),
+            terms=subject_terms | object_terms,
+            identifiers=src_idents | obj_idents,
+            source_identifiers=src_idents,
+            subject_terms=subject_terms,
+            object_terms=object_terms,
+            strict_object_terms=strict_object_terms,
+            object_identifiers=obj_idents,
         )
         causal_by_entity.setdefault((edge.source_type, edge.source_id), []).append(edge_info)
         causal_by_entity.setdefault((edge.target_type, edge.target_id), []).append(edge_info)
@@ -388,16 +484,43 @@ def _load_verified_causal_and_capa_entities(
     return causal_by_entity, capa_entities
 
 
-def _causal_claim_matches_edge(statement: str, edge: VerifiedCausalEdgeInfo) -> bool:
-    """Verify Subject-Predicate-Object alignment between causal claim and CONFIRMED_AS edge."""
-    stmt_terms = {
+def _causal_tokens(text: str) -> set[str]:
+    return {
         t.lower()
-        for t in TOKEN_RE.findall(statement)
+        for t in CAUSAL_TERM_RE.findall(text)
         if t.lower() not in CAUSAL_MECHANISM_STOPWORDS
     }
-    stmt_idents = set(_extract_identifiers(statement))
+
+
+def _parse_causal_spo(statement: str) -> tuple[str, str, bool]:
+    """Return (effect_span, cause_span, has_directional_spans) for a causal claim."""
+    clean = EV_CODE_RE.sub("", statement).strip()
+    m_back = _BACKWARD_CAUSAL_CONNECTOR_RE.search(clean)
+    if m_back:
+        return clean[: m_back.start()].strip(), clean[m_back.end() :].strip(), True
+
+    m_fwd = _FORWARD_CAUSAL_CONNECTOR_RE.search(clean)
+    if m_fwd:
+        return clean[m_fwd.end() :].strip(), clean[: m_fwd.start()].strip(), True
+
+    m_of = _COPULA_OF_CAUSE_RE.search(clean)
+    if m_of:
+        return m_of.group(1).strip(), m_of.group(2).strip(), True
+
+    m_gen = _GENERIC_COPULA_CAUSE_RE.search(clean)
+    if m_gen:
+        return "", m_gen.group(1).strip() or clean, False
+
+    return "", clean, False
+
+
+def _causal_claim_matches_edge(statement: str, edge: VerifiedCausalEdgeInfo) -> bool:
+    """Verify exact Subject-Predicate-Object & direction alignment with CONFIRMED_AS edge."""
+    clean = EV_CODE_RE.sub("", statement).strip()
+    stmt_idents = set(_extract_identifiers(clean))
     allowed_edge_idents = edge.identifiers | edge.source_identifiers
-    # Subject/identifier guard: any identifier in the causal claim must belong to THIS edge
+
+    # 1. Identifier guard: any identifier in the causal claim must belong to THIS edge
     if stmt_idents and allowed_edge_idents:
         norm_edge_str = " ".join(sorted(allowed_edge_idents))
         if not all(_ident_present_in_evidence(si, norm_edge_str) for si in stmt_idents):
@@ -405,13 +528,61 @@ def _causal_claim_matches_edge(statement: str, edge: VerifiedCausalEdgeInfo) -> 
     elif stmt_idents and not allowed_edge_idents:
         return False
 
-    overlap = len(stmt_terms & edge.terms)
-    ident_overlap = len(stmt_idents & edge.identifiers)
-    return (
-        overlap >= 2
-        or (ident_overlap >= 1 and overlap >= 1)
-        or (0 < len(edge.terms) <= 2 and overlap >= 1)
+    subj_terms = edge.subject_terms or edge.terms
+    obj_terms = edge.object_terms or edge.terms
+    strict_obj_terms = edge.strict_object_terms or obj_terms
+
+    effect_span, cause_span, has_dir = _parse_causal_spo(clean)
+    effect_terms = _causal_tokens(effect_span)
+    cause_terms = _causal_tokens(cause_span)
+    all_terms = _causal_tokens(clean)
+
+    # 2. Object / causal mechanism alignment
+    cause_idents = set(_extract_identifiers(cause_span))
+    obj_ident_overlap = len(cause_idents & (edge.object_identifiers or edge.identifiers))
+    obj_overlap = len(cause_terms & obj_terms)
+    strict_obj_overlap = len(cause_terms & strict_obj_terms)
+    mechanism_ok = (
+        obj_overlap >= 2
+        or (obj_ident_overlap >= 1 and obj_overlap >= 1)
+        or (0 < len(strict_obj_terms) <= 2 and strict_obj_overlap >= 1)
     )
+    if not mechanism_ok:
+        return False
+
+    # 3. Subject / affected-component anchor (even when claim omits identifiers!)
+    effect_idents = set(_extract_identifiers(effect_span))
+    subj_idents = edge.source_identifiers or edge.identifiers
+    if has_dir:
+        effect_has_subj = (
+            len(effect_terms & subj_terms) >= 1
+            or (bool(effect_idents) and bool(effect_idents & subj_idents))
+        )
+        if not effect_has_subj:
+            return False
+
+        # 4. Causal directionality guard: reject inverted Subject <-> Object clauses
+        subj_only = subj_terms - obj_terms
+        obj_only = strict_obj_terms - subj_terms
+        effect_subj_only = len(effect_terms & subj_only)
+        effect_obj_only = len(effect_terms & obj_only)
+        cause_subj_only = len(cause_terms & subj_only)
+        cause_obj_only = len(cause_terms & obj_only)
+        if effect_obj_only > effect_subj_only and (
+            cause_subj_only > 0 or effect_subj_only == 0
+        ):
+            return False
+        if cause_subj_only > cause_obj_only and cause_obj_only == 0:
+            return False
+    else:
+        has_subject_anchor = (
+            len(all_terms & subj_terms) >= 1
+            or bool(stmt_idents & edge.identifiers)
+        )
+        if not has_subject_anchor:
+            return False
+
+    return True
 
 
 def _detect_contradictions_and_gaps(
@@ -550,24 +721,29 @@ def _check_pre_llm_abstention(
             "remain Unknown / Not Present in Source."
         )
 
-    # Reject queries whose queried identifiers are absent OR have zero non-generic term overlap
+    # Reject queries whose queried identifiers are absent OR have weak domain-term support
     q_idents = set(_extract_identifiers(query))
     q_terms = {
         t.lower() for t in TOKEN_RE.findall(query) if t.lower() not in QUERY_META_STOPWORDS
     }
-    combined_corpus = " ".join(
+    doc_texts = [
         (
             full_by_code[it.evidence_code.upper()].content
             if it.evidence_code.upper() in full_by_code
             else it.snippet
         )
         for it in drawer
-    )
+    ]
+    combined_corpus = " ".join(doc_texts)
     norm_corpus = _normalize_ident_text(combined_corpus)
     corpus_terms = {t.lower() for t in TOKEN_RE.findall(combined_corpus)}
 
     ident_hits = sum(1 for ident in q_idents if _ident_present_in_evidence(ident, norm_corpus))
     term_hits = len(q_terms & corpus_terms)
+    max_single_doc_hits = max(
+        (len(q_terms & {t.lower() for t in TOKEN_RE.findall(txt)}) for txt in doc_texts),
+        default=0,
+    )
     if q_idents and ident_hits == 0:
         return (
             "Abstaining from conclusion: queried identifiers do not appear in retrieved "
@@ -577,6 +753,13 @@ def _check_pre_llm_abstention(
         return (
             "Abstaining from conclusion: no retrieved evidence meaningfully supports the query."
         )
+    if not q_idents and len(q_terms) >= 3:
+        coverage = term_hits / len(q_terms)
+        if max_single_doc_hits < 2 or coverage < 0.25:
+            return (
+                "Abstaining from conclusion: retrieved records lack multi-term domain alignment "
+                "with the query."
+            )
     return None
 
 
@@ -671,17 +854,17 @@ def _build_evidence_prompt(
     full_by_code: dict[str, EvidenceItem],
 ) -> str:
     lines = [f"Investigation Question: {query}", "", "Retrieved Evidence Package:"]
-    for it in drawer:
+    for it in drawer[:6]:
         code = it.evidence_code.upper()
         full_txt = (
-            full_by_code[code].content[:1100] if code in full_by_code else it.snippet
+            full_by_code[code].content[:750] if code in full_by_code else it.snippet[:750]
         )
         lines.append(f"[{code}] ({it.source_type}) {full_txt}")
         if it.graph_paths:
             gp_txt = "; ".join(
                 f"{gp.source_label} --{gp.relationship_type}--> {gp.target_label} "
                 f"(status={gp.verification_status}, causal={gp.is_causal})"
-                for gp in it.graph_paths[:3]
+                for gp in it.graph_paths[:2]
             )
             lines.append(f"  Graph Links: {gp_txt}")
     return "\n".join(lines)
