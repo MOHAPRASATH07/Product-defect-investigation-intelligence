@@ -220,7 +220,7 @@ export function SchemaMappingPanel({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
           <h2 id="schema-mapping-heading" className="text-sm font-semibold text-slate-900">
-            Screen 5 — Configurable Schema Mapping ({batch.source_domain})
+            Schema Mapping ({batch.source_domain})
           </h2>
           <p className="mt-0.5 text-xs text-slate-600">
             Suggestions never auto-approve. Ambiguous or unmatched fields require explicit human

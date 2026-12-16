@@ -26,3 +26,5 @@ data/public_sources/*/pdfs/*.pdf
 data/public_sources/*/pdfs/*.PDF
 storage/
 *.log
+test-results/
+playwright-report/

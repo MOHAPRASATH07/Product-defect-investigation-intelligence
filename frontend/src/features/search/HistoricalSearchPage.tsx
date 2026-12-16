@@ -161,7 +161,7 @@ export function HistoricalSearchPage({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 id="main-content" tabIndex={-1} className="text-xl font-semibold text-slate-900">
-            Historical Search &amp; Retrieval Benchmarks (Screen 12)
+            Historical Search &amp; Retrieval Benchmarks
           </h1>
           <p className="mt-1 text-sm text-slate-600">
             Search records and Part 573 PDFs across exact SQL, PostgreSQL FTS, dense{" "}

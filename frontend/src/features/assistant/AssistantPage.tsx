@@ -239,7 +239,7 @@ export function AssistantPage({
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 id="assistant-page-heading" className="text-xl font-semibold text-slate-900">
-            Screen 14 — Evidence-Grounded Investigation Assistant
+            Investigation Intelligence Assistant
           </h2>
           <p className="text-sm text-slate-600">
             Hybrid + graph retrieval with external citation, identifier, and verified CONFIRMED_AS causal guards.

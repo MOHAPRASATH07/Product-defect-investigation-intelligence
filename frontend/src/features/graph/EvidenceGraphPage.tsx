@@ -229,7 +229,7 @@ export function EvidenceGraphPage({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 id="main-content" tabIndex={-1} className="text-xl font-semibold text-slate-900">
-            Evidence Graph Explorer (Screen 13)
+            Evidence Graph Explorer
           </h1>
           <p className="mt-1 text-sm text-slate-600">
             Provenance-backed neighborhood traversal (`depth &le; 2`). Administrative joins,

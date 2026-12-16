@@ -598,7 +598,7 @@ export function InvestigationWorkspace({
           <div className="rounded-md border border-slate-200 bg-white p-4 space-y-4">
             <div>
               <h3 className="text-sm font-semibold text-slate-900">
-                D5–D7 Internal CAPA &amp; Screen 15 Effectiveness Verification
+                D5–D7 Internal CAPA &amp; Effectiveness Verification
               </h3>
               <p className="text-xs text-slate-600">
                 Corrective actions default to <code>unknown_insufficient_evidence</code>. Marking{" "}
@@ -671,7 +671,7 @@ export function InvestigationWorkspace({
                           }
                           className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-800 hover:bg-slate-100"
                         >
-                          Verify Effectiveness (Screen 15)
+                          Verify Effectiveness
                         </button>
                       )}
                       {canEdit && (
@@ -693,7 +693,7 @@ export function InvestigationWorkspace({
                         className="mt-2 space-y-2 rounded border border-slate-300 bg-white p-3"
                       >
                         <h5 className="text-xs font-semibold text-slate-900">
-                          Screen 15: Record Effectiveness Verification
+                          Record Effectiveness Verification
                         </h5>
                         <div className="grid gap-2 sm:grid-cols-2">
                           <div>

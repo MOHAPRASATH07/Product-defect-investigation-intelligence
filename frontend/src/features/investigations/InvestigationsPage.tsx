@@ -311,7 +311,7 @@ export function InvestigationsPage({
               className="rounded-md border border-slate-200 bg-white p-4 space-y-3"
             >
               <h2 className="text-base font-semibold text-slate-900">
-                Screen 10: Create 8D Investigation
+                Create 8D Investigation
               </h2>
               <div className="grid gap-3 md:grid-cols-4">
                 <div className="md:col-span-2">

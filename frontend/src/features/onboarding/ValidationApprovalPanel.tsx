@@ -182,7 +182,7 @@ export function ValidationApprovalPanel({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
             <h2 id="validation-report-heading" className="text-sm font-semibold text-slate-900">
-              Screen 6 — Deterministic Validation Report
+              Data Validation Report
             </h2>
             <p className="mt-0.5 text-xs text-slate-600">
               Raw source dates and anomalous part strings are never overwritten. Anomalies are
@@ -354,7 +354,7 @@ export function ValidationApprovalPanel({
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
               <h2 id="import-approval-heading" className="text-sm font-semibold text-slate-900">
-                Screen 7 — Idempotent Import Approval &amp; Job History
+                Import Approval &amp; Job History
               </h2>
               <p className="mt-0.5 text-xs text-slate-600">
                 Approval commits provenance-linked records in a single database transaction guarded

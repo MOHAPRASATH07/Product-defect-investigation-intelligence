@@ -44,7 +44,7 @@ export function OverviewPage({ token, organizationId, onNavigate }: OverviewPage
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 id="overview-heading" className="text-xl font-semibold text-slate-900">
-            Screen 2 — Workspace Overview
+            Workspace Overview
           </h2>
           <p className="text-sm text-slate-600">
             SQL-aggregated quality posture scoped by tenant row-level security (no fabricated KPIs).

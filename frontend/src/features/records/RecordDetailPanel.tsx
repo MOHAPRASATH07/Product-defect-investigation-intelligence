@@ -133,7 +133,7 @@ export function RecordDetailPanel({
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
         <div>
           <h2 id="record-detail-heading" className="text-sm font-semibold text-slate-900">
-            Screen 9 — Quality Record Detail:{" "}
+            Quality Record Detail:{" "}
             <span className="font-mono">{detail.external_reference ?? detail.id.slice(0, 8)}</span>
           </h2>
           <p className="mt-0.5 font-mono text-xs text-slate-600">

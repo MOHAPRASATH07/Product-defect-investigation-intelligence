@@ -393,7 +393,7 @@ export function FileInspectionPanel({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
           <h2 id="file-inspection-heading" className="text-sm font-semibold text-slate-900">
-            Screen 4 — File Inspection: {file.document.original_filename}
+            File Inspection: {file.document.original_filename}
           </h2>
           <p className="mt-0.5 font-mono text-xs text-slate-500">
             SHA-256: {file.document.sha256}
