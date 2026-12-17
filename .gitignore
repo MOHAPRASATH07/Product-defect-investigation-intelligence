@@ -24,6 +24,7 @@ data/public_sources/*/raw/*.zip
 data/public_sources/*/raw/*.txt
 data/public_sources/*/pdfs/*.pdf
 data/public_sources/*/pdfs/*.PDF
+!data/public_sources/nhtsa/pdfs/23V236000_RCLRPT-23V236-7712.PDF
 storage/
 *.log
 test-results/
